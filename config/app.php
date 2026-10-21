@@ -1,0 +1,59 @@
+<?php
+// Set zona waktu default ke WIB (Asia/Jakarta)
+date_default_timezone_set('Asia/Jakarta');
+
+// Memulai Session
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Menghubungkan ke database
+require_once __DIR__ . '/database.php';
+// untuk ngambil data toko
+$store_cfg = [];
+try {
+    $pdoApp = getDB();
+    if ($pdoApp instanceof PDO) {
+        $stmtApp = $pdoApp->query("SELECT * FROM store_profiles WHERE id = 1 LIMIT 1");
+        $rowApp = $stmtApp->fetch(PDO::FETCH_ASSOC);
+        if ($rowApp) {
+            $store_cfg = [
+                'store_name' => $rowApp['nama_toko'] ?? 'NAFA iSTORE',
+                'tagline' => $rowApp['tagline'] ?? 'World From Device',
+                'phone' => $rowApp['no_telepon'] ?? ($rowApp['no_whatsapp'] ?? '0812-3030-5530'),
+                'whatsapp' => $rowApp['no_whatsapp'] ?? '6281230305530',
+                'email' => $rowApp['email_toko'] ?? 'nafaistore@gmail.com',
+                'address' => $rowApp['alamat'] ?? 'Taman Niaga, Jl. Lap. Brawijaya No.3, Kesatrian, Kec. Blimbing, Kota Malang, Jawa Timur 65126',
+                'hours' => (!empty($rowApp['hours_weekday']) ? 'Setiap hari, ' . $rowApp['hours_weekday'] . ' WIB' : 'Setiap hari, 09.00–21.00 WIB'),
+                'tokopedia' => $rowApp['tokopedia_url'] ?? 'https://www.tokopedia.com/nafa-istore'
+            ];
+        }
+    }
+} catch (\Throwable $e) {
+    
+}
+
+//Pendefinisian konstanta global
+define('APP_NAME', $store_cfg['store_name'] ?? 'NAFA iSTORE');
+define('APP_TAGLINE', $store_cfg['tagline'] ?? 'World From Device');
+define('APP_PHONE', $store_cfg['phone'] ?? '0812-3030-5530');
+define('APP_WA', $store_cfg['whatsapp'] ?? '6281230305530');
+define('APP_EMAIL', $store_cfg['email'] ?? 'nafaistore@gmail.com');
+define('APP_ADDRESS', $store_cfg['address'] ?? 'Taman Niaga, Jl. Lap. Brawijaya No.3, Kesatrian, Kec. Blimbing, Kota Malang, Jawa Timur 65126');
+define('APP_HOURS', $store_cfg['hours'] ?? 'Setiap hari, 09.00–21.00 WIB');
+define('APP_TOKOPEDIA', $store_cfg['tokopedia'] ?? 'https://www.tokopedia.com/nafa-istore');
+
+define('APP_ASSET_VER', '1.2.2');
+
+// Base URL otomatis mendeteksi protokol, host, dan subfolder
+$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)) ? "https://" : "http://";
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$rawScript = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$scriptName = '/' . ltrim($rawScript, '/');
+$scriptDir = dirname($scriptName);
+// Hilangkan subfolder seperti /admin, /auth, /views, atau /controllers jika dipanggil dari dalam
+$rootFolder = preg_replace('/(\/(admin|auth|views|controllers)(\/.*)?)$/', '', $scriptDir);
+$rootFolder = ($rootFolder === '/' || $rootFolder === '.') ? '' : rtrim($rootFolder, '/');
+
+defined('APP_ROOT') || define('APP_ROOT', dirname(__DIR__));
+define('BASE_URL', $protocol . $host . $rootFolder . '/');
