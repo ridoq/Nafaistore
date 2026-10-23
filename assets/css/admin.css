@@ -1,0 +1,157 @@
+@import './components/custom-select.css';
+@import './components/file-upload.css';
+@import './components/rich-editor.css';
+
+/* NAFA iSTORE admin: quiet, precise and aligned with the public storefront. */
+body.admin-shell {
+  --admin-bg: #f3f4f6;
+  --admin-line: rgba(10, 10, 10, .09);
+  background: var(--admin-bg);
+  color: #0a0a0a;
+}
+body.admin-shell > aside {
+  width: 20rem;
+  flex: 0 0 20rem;
+  height: 100vh;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  border-color: var(--admin-line);
+  background: #fff;
+  transition: margin-left 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+body.admin-shell > aside > a:first-child,
+body.admin-shell > aside > div:first-child {
+  height: 4.75rem;
+  min-height: 4.75rem;
+  max-height: 4.75rem;
+  border-color: var(--admin-line);
+}
+body.admin-shell > aside nav {
+  overflow-y: auto;
+}
+body.admin-shell.sidebar-collapsed > aside {
+  margin-left: -20rem;
+}
+body.admin-shell > div.flex-1 { min-width: 0; }
+body.admin-shell header {
+  height: 4.75rem;
+  min-height: 4.75rem;
+  max-height: 4.75rem;
+  border-color: var(--admin-line);
+  background: rgba(255, 255, 255, .92);
+}
+body.admin-shell header h1 { font-size: 1rem; font-weight: 600; letter-spacing: -.025em; }
+body.admin-shell main { width: 100%; max-width: 100%; margin: 0; overflow-y: auto; }
+
+/* Content container: Full width when sidebar is open, centered with left/right space when closed */
+.admin-content-container {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  transition: max-width 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 641px) {
+  body.admin-shell.sidebar-collapsed .admin-content-container,
+  body.admin-shell.sidebar-collapsed main > .admin-content-container {
+    max-width: calc(100% - 20rem);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+body.admin-shell main > .grid > div,
+body.admin-shell main > div.rounded-3xl,
+body.admin-shell main form.rounded-3xl { border-color: var(--admin-line); border-radius: .9rem; box-shadow: 0 8px 24px rgba(15, 23, 42, .055); }
+body.admin-shell main > .grid > div { transition: border-color 160ms ease, background-color 160ms ease; }
+body.admin-shell main > .grid > div:hover { border-color: rgba(10, 10, 10, .18); }
+body.admin-shell table { border-collapse: separate; border-spacing: 0; }
+body.admin-shell table thead th { color: #858585; font-size: .62rem; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+body.admin-shell table tbody tr { transition: background-color 140ms ease; }
+body.admin-shell table tbody tr:hover { background: rgba(246, 241, 231, .42); }
+body.admin-shell table td { border-color: rgba(10, 10, 10, .065); vertical-align: middle; }
+body.admin-shell input,
+body.admin-shell select,
+body.admin-shell textarea { border-color: rgba(10, 10, 10, .14); border-radius: .7rem; background: #fff; transition: border-color 160ms ease, box-shadow 160ms ease; }
+body.admin-shell input:focus,
+body.admin-shell select:focus,
+body.admin-shell textarea:focus { outline: none; border-color: rgba(10, 10, 10, .5); box-shadow: 0 0 0 3px rgba(246, 241, 231, .95); }
+body.admin-shell a.rounded-full,
+body.admin-shell button.rounded-full { box-shadow: none; }
+body.admin-shell a.rounded-full:hover,
+body.admin-shell button.rounded-full:hover { transform: none; box-shadow: none; }
+
+body.admin-shell .welcome-heading { max-width: 48rem; margin: 0 auto 2rem; text-align: center; }
+body.admin-shell .welcome-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 68rem; margin: 0 auto; }
+body.admin-shell .welcome-card {
+  display: flex; min-width: 0; flex-direction: column; align-items: center; overflow: hidden;
+  border: 1px solid rgba(10,10,10,.055); border-radius: 1rem; background: #fff;
+  padding: 1.25rem 1.5rem 1.5rem; text-align: center;
+  box-shadow: 0 14px 32px rgba(15,23,42,.065), 0 2px 5px rgba(15,23,42,.025);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+body.admin-shell .welcome-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(15,23,42,.1), 0 3px 8px rgba(15,23,42,.035); }
+body.admin-shell .welcome-art { display: grid; width: 100%; height: 12rem; place-items: center; overflow: hidden; }
+body.admin-shell .welcome-art img { max-height: 11rem; max-width: 80%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(10,10,10,.12)); transition: transform 220ms ease; }
+body.admin-shell .welcome-card:hover .welcome-art img { transform: translateY(-3px) scale(1.025); }
+body.admin-shell .welcome-card h3 { margin-top: .5rem; font-size: 1.12rem; font-weight: 600; letter-spacing: -.025em; }
+body.admin-shell .welcome-card p { max-width: 18rem; min-height: 3rem; margin-top: .65rem; color: #737373; font-size: .875rem; line-height: 1.55; }
+body.admin-shell .welcome-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 1rem; border-radius: .65rem; background: #0a0a0a; padding: .72rem 1.35rem; color: white; font-size: .82rem; font-weight: 600; transition: background 160ms ease; }
+body.admin-shell .welcome-cta:hover { background: #303030; }
+body.admin-shell .editorial-art { width: 82%; height: 9.5rem; padding: 1.25rem 1.35rem; border: 1px solid rgba(10,10,10,.07); border-radius: .8rem; background: linear-gradient(145deg,#f6f1e7,#efede7); text-align: left; }
+body.admin-shell .editorial-art small { color: #737373; font-size: .6rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+body.admin-shell .editorial-art strong { display: block; max-width: 12rem; margin-top: .65rem; font-size: 1.45rem; line-height: 1.05; letter-spacing: -.055em; }
+body.admin-shell .editorial-art span { display: block; width: 70%; height: 3px; margin-top: .7rem; border-radius: 10px; background: rgba(10,10,10,.16); }
+body.admin-shell .editorial-art span:last-child { width: 48%; margin-top: .4rem; }
+body.admin-shell .store-art { position: relative; width: 82%; height: 9.5rem; overflow: hidden; border-radius: .8rem; background: #0a0a0a; }
+body.admin-shell .store-art img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; opacity: .65; }
+body.admin-shell .store-art b { position: absolute; inset: auto 1rem 1rem; color: white; font-size: 1.2rem; font-weight: 600; letter-spacing: -.04em; text-align: left; }
+body.admin-shell .catalog-preview { max-width: 68rem; margin: 3rem auto 0; }
+@media (max-width: 900px) {
+  body.admin-shell > aside { width: 5rem; flex-basis: 5rem; }
+  body.admin-shell > aside h2,
+  body.admin-shell > aside span.text-base,
+  body.admin-shell > aside p,
+  body.admin-shell > aside nav a,
+  body.admin-shell > aside > div:last-child a { font-size: 0; }
+  body.admin-shell > aside > a:first-child,
+  body.admin-shell > aside > div:first-child,
+  body.admin-shell > aside nav,
+  body.admin-shell > aside > div:last-child { padding-left: .75rem; padding-right: .75rem; }
+  body.admin-shell > aside nav a,
+  body.admin-shell > aside > div:last-child a { justify-content: center; gap: 0; }
+  body.admin-shell.sidebar-collapsed > aside { margin-left: -5rem; }
+  body.admin-shell header, body.admin-shell main { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+@media (max-width: 640px) {
+  body.admin-shell > aside {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 18rem !important;
+    max-width: 85vw;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+  }
+  body.admin-shell.sidebar-open > aside {
+    display: flex !important;
+  }
+  body.admin-shell.sidebar-collapsed > aside {
+    margin-left: 0;
+  }
+  body.admin-shell header { height: 4.75rem; min-height: 4.75rem; }
+  body.admin-shell main { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  body.admin-shell .welcome-cards { grid-template-columns: 1fr; max-width: 24rem; gap: 1rem; }
+  body.admin-shell .welcome-art { height: 10.5rem; }
+  body.admin-shell .catalog-preview { margin-top: 2rem; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  body.admin-shell .welcome-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.admin-shell .welcome-card:last-child { grid-column: 1 / -1; max-width: calc(50% - .75rem); justify-self: center; }
+}
