@@ -123,4 +123,100 @@ function sanitize($input) {
 /**
  * Helper untuk upload file gambar produk secara aman & seragam
  * @param array $fileArray $_FILES['key']
+ * @param string $targetSubdir Folder tujuan relatif dari web root
+ * @param string|null $fallbackPath Path gambar default / lama jika tidak ada file baru diunggah
+ * @return string Path relatif untuk disimpan ke JSON / Database (cth: 'assets/img/productNew/nama-file.webp')
+ */
+function handle_image_upload($fileArray, $targetSubdir = 'assets/img/productNew', $fallbackPath = null) {
+    // Lindungi folder asset tetap agar tidak pernah dipakai untuk upload CRUD
+    $normalizedSubdir = trim(str_replace('\\', '/', $targetSubdir), '/');
+    if ($normalizedSubdir === 'assets/img/AsetProdukBaru') {
+        $normalizedSubdir = 'assets/img/productNew';
+    }
+    $targetSubdir = $normalizedSubdir;
 
+    if (empty($fileArray) || !is_array($fileArray) || ($fileArray['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return $fallbackPath ?: '';
+    }
+
+    $tmpPath = $fileArray['tmp_name'] ?? '';
+    $originalName = $fileArray['name'] ?? '';
+    if (empty($tmpPath) || !is_uploaded_file($tmpPath)) {
+        return $fallbackPath ?: '';
+    }
+
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
+    if (!in_array($ext, $allowedExts, true)) {
+        return $fallbackPath ?: '';
+    }
+
+    $baseName = pathinfo($originalName, PATHINFO_FILENAME);
+    $cleanSlug = strtolower(trim(preg_replace('/[^a-zA-Z0-9_-]+/', '-', $baseName), '-'));
+    if ($cleanSlug === '') $cleanSlug = 'unit';
+
+    $webRoot = defined('APP_ROOT') ? APP_ROOT : realpath(dirname(__DIR__, 2));
+    $targetDir = $webRoot . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $targetSubdir);
+    if (!is_dir($targetDir)) {
+        @mkdir($targetDir, 0755, true);
+    }
+
+    $uniqueName = $cleanSlug . '-' . time() . '-' . mt_rand(100, 999) . '.' . $ext;
+    $destPath = $targetDir . DIRECTORY_SEPARATOR . $uniqueName;
+
+    if (@move_uploaded_file($tmpPath, $destPath)) {
+        return trim($targetSubdir, '/\\') . '/' . $uniqueName;
+    }
+
+    return $fallbackPath ?: '';
+}
+
+/**
+ * Helper untuk upload file gambar dari input array (e.g. $_FILES['colors_files'])
+ */
+function handle_array_image_upload($fileArray, $index, $targetSubdir = 'assets/img/productNew', $fallbackPath = null) {
+    if (empty($fileArray) || !is_array($fileArray) || !isset($fileArray['name'][$index])) {
+        return $fallbackPath ?: '';
+    }
+
+    $single = [
+        'name' => $fileArray['name'][$index] ?? '',
+        'type' => $fileArray['type'][$index] ?? '',
+        'tmp_name' => $fileArray['tmp_name'][$index] ?? '',
+        'error' => $fileArray['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+        'size' => $fileArray['size'][$index] ?? 0,
+    ];
+
+    return handle_image_upload($single, $targetSubdir, $fallbackPath);
+}
+
+/**
+ * Memetakan kategori produk menjadi tipe model seragam untuk filter & form admin
+ * (Pro Max Model, Pro Model, Plus Model, Standard / Base Model, SE Series)
+ */
+function get_model_category_type(array $product): string {
+    $rawCat = trim((string)($product['cat'] ?? ''));
+    $map = [
+        'Pro Max Model' => 'Pro Max Model',
+        'Pro Max' => 'Pro Max Model',
+        'Pro Model' => 'Pro Model',
+        'Pro' => 'Pro Model',
+        'Plus Model' => 'Plus Model',
+        'Plus' => 'Plus Model',
+        'SE Series' => 'SE Series',
+        'SE' => 'SE Series',
+        'Standard / Base Model' => 'Standard / Base Model',
+        'Standard' => 'Standard / Base Model',
+        'Standar' => 'Standard / Base Model',
+    ];
+    if (isset($map[$rawCat])) {
+        return $map[$rawCat];
+    }
+
+    $name = strtolower(trim((string)($product['name'] ?? '')));
+    if (str_contains($name, 'pro max') || str_contains($name, 'xs max')) return 'Pro Max Model';
+    if (str_contains($name, 'pro')) return 'Pro Model';
+    if (str_contains($name, 'plus')) return 'Plus Model';
+    if (preg_match('/\bse\b/', $name)) return 'SE Series';
+    return 'Standard / Base Model';
+}
