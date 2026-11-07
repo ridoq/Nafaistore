@@ -180,7 +180,7 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                         </form>
                         <?php else: ?>
                         <button type="button" id="btnOpenCancelModal" class="rounded-full border border-silver-300 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-red-400 hover:text-red-600 cursor-pointer">Batalkan Pesanan</button>
-                        <button type="button" id="btnOpenVerifyModal" class="rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">Verifikasi Selesai Ambil</button>
+                        <button type="button" id="btnOpenVerifyModal" class="rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">Pembayaran Selesai</button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -418,7 +418,7 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
-            <h3 id="verifyModalTitle" class="mt-4 text-center text-lg font-semibold tracking-tight text-ink">Verifikasi Selesai Ambil?</h3>
+            <h3 id="verifyModalTitle" class="mt-4 text-center text-lg font-semibold tracking-tight text-ink">Pembayaran Selesai?</h3>
             <p class="mt-2 text-center text-sm font-normal leading-relaxed text-neutral-500">
                 Pesanan #<?= htmlspecialchars($order['code'] ?? '') ?> akan ditandai terjual dan pembayaran selesai di gerai.
             </p>
