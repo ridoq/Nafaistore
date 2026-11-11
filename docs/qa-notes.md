@@ -1,0 +1,3 @@
+# QA & Review Log - NAFA iSTORE
+
+- `2026-11-11` (Najwa Viola Hanafi): refactor(assets): pisahkan aset statis AsetProdukBaru dan upload CRUD productNew
