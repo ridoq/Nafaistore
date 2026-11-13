@@ -103,4 +103,412 @@ function get_order_by_code(string $code): ?array
 /**
  * Menyimpan pesanan baru (Langsung ke PostgreSQL tabel `customers`, `orders`, & `order_items`)
  */
+function save_order(array $data): array
+{
+    $pdo = getDB();
 
+    $code = 'NF-' . date('ymd') . '-' . strtoupper(substr(uniqid(), -3));
+
+    $newOrder = [
+        'code' => $code,
+        'customer_name' => trim($data['customer_name'] ?? 'Guest'),
+        'customer_phone' => trim($data['customer_phone'] ?? ''),
+        'customer_email' => trim($data['customer_email'] ?? ''),
+        'product_name' => trim($data['product_name'] ?? 'iPhone'),
+        'storage' => trim($data['storage'] ?? '128GB'),
+        'color' => trim($data['color'] ?? 'Standard'),
+        'qty' => max(1, (int) ($data['qty'] ?? 1)),
+        'price' => (float) ($data['price'] ?? 0),
+        'pickup_date' => trim($data['pickup_date'] ?? date('Y-m-d')),
+        'pickup_time' => trim($data['pickup_time'] ?? '14:00 – 15:00'),
+        'tipe_pemesanan' => trim($data['tipe_pemesanan'] ?? 'store_pickup'),
+        'note' => trim($data['note'] ?? ''),
+        'status' => 'Menunggu',
+        'created_at' => date('Y-m-d H:i:s')
+    ];
+
+    if ($pdo instanceof PDO) {
+        try {
+            $pdo->beginTransaction();
+
+            // 1. Simpan / Dapatkan Customer (Unique berdasarkan nomor WhatsApp ternormalisasi;
+            //    jika nomor sudah ada, pakai customer_id & nama saat pertama kali memesan)
+            $normPhone = normalize_phone($newOrder['customer_phone']);
+            $stmtCust = $pdo->prepare("
+                SELECT id, nama_lengkap, email FROM customers 
+                WHERE REGEXP_REPLACE(REGEXP_REPLACE(no_whatsapp, '[^0-9]', '', 'g'), '^62', '0') = :norm_wa
+                   OR no_whatsapp = :raw_wa
+                ORDER BY id ASC
+                LIMIT 1
+            ");
+            $stmtCust->execute([
+                ':norm_wa' => $normPhone,
+                ':raw_wa' => $newOrder['customer_phone']
+            ]);
+            $existingCust = $stmtCust->fetch(PDO::FETCH_ASSOC);
+            $custId = $existingCust['id'] ?? null;
+
+            if ($existingCust) {
+                if (!empty($existingCust['nama_lengkap'])) {
+                    $newOrder['customer_name'] = $existingCust['nama_lengkap'];
+                }
+            } else {
+                $stmtInsCust = $pdo->prepare("
+                    INSERT INTO customers (nama_lengkap, no_whatsapp, email, created_at, updated_at)
+                    VALUES (:nama, :wa, :email, NOW(), NOW())
+                    ON CONFLICT (no_whatsapp) DO UPDATE SET updated_at = customers.updated_at
+                    RETURNING id
+                ");
+                $stmtInsCust->execute([
+                    ':nama' => $newOrder['customer_name'],
+                    ':wa' => $normPhone !== '' ? $normPhone : $newOrder['customer_phone'],
+                    ':email' => $newOrder['customer_email'] ?: null
+                ]);
+                $custId = $stmtInsCust->fetchColumn();
+            }
+
+            // 2. Simpan Order (termasuk snapshot nama & email per pesanan agar pemesanan tetap akurat
+            //    meski nomor HP sama di tabel customers memakai data berbeda)
+            $stmtOrd = $pdo->prepare("
+                INSERT INTO orders (order_code, customer_id, customer_name, customer_email, user_id, tipe_pemesanan, tanggal_kunjungan, sesi_jam, status, catatan, created_at, updated_at)
+                VALUES (:code, :cust_id, :cust_name, :cust_email, 3, :tipe, :tgl, :sesi, 'Menunggu', :catatan, NOW(), NOW())
+                RETURNING id
+            ");
+            $stmtOrd->execute([
+                ':code' => $code,
+                ':cust_id' => $custId ?: null,
+                ':cust_name' => $newOrder['customer_name'] ?: null,
+                ':cust_email' => $newOrder['customer_email'] ?: null,
+                ':tipe' => $newOrder['tipe_pemesanan'],
+                ':tgl' => $newOrder['pickup_date'] ?: null,
+                ':sesi' => $newOrder['pickup_time'] ?: null,
+                ':catatan' => $newOrder['note'] ?: null
+            ]);
+            $orderId = $stmtOrd->fetchColumn();
+
+            // 3. Cari Product ID yang cocok
+            $stmtProd = $pdo->prepare("SELECT id FROM products WHERE name ILIKE :pname LIMIT 1");
+            $stmtProd->execute([':pname' => '%' . $newOrder['product_name'] . '%']);
+            $prodId = $stmtProd->fetchColumn();
+            if (!$prodId) {
+                $prodId = 1; // Fallback
+            }
+
+            $rawProductSlug = (string)($data['product_id'] ?? '');
+            $explicitUsedId = (int)($data['used_id'] ?? 0);
+            $isSecondOrder = (
+                $explicitUsedId > 0 ||
+                (($data['condition'] ?? '') === 'Second') ||
+                stripos((string)($newOrder['note'] ?? ''), 'second') !== false ||
+                stripos((string)($newOrder['note'] ?? ''), 'bekas') !== false ||
+                stripos($rawProductSlug, '-bekas') !== false
+            );
+
+            $usedProductId = null;
+            $variantId = null;
+            $itemType = 'Baru';
+
+            if ($isSecondOrder) {
+                $itemType = 'Second';
+                $usedRow = null;
+
+                if ($explicitUsedId > 0) {
+                    $stmtUsed = $pdo->prepare("SELECT id, status, is_displayed FROM used_products WHERE id = :uid LIMIT 1 FOR UPDATE");
+                    $stmtUsed->execute([':uid' => $explicitUsedId]);
+                    $usedRow = $stmtUsed->fetch(PDO::FETCH_ASSOC);
+                }
+
+                if (!$usedRow) {
+                    $stmtUsed = $pdo->prepare("
+                        SELECT id, status, is_displayed
+                        FROM used_products
+                        WHERE product_id = :pid
+                          AND storage ILIKE :stg
+                          AND (color_name ILIKE :col OR :col_raw = 'Standard')
+                        ORDER BY id ASC
+                        LIMIT 1
+                        FOR UPDATE
+                    ");
+                    $stmtUsed->execute([
+                        ':pid' => $prodId,
+                        ':stg' => '%' . $newOrder['storage'] . '%',
+                        ':col' => '%' . $newOrder['color'] . '%',
+                        ':col_raw' => $newOrder['color'],
+                    ]);
+                    $usedRow = $stmtUsed->fetch(PDO::FETCH_ASSOC);
+                }
+
+                if (!$usedRow || strtolower((string)$usedRow['status']) !== 'tersedia' || !(bool)$usedRow['is_displayed']) {
+                    $pdo->rollBack();
+                    return [
+                        '__conflict' => true,
+                        'message' => 'Maaf, unit second ini sudah dipesan oleh pelanggan lain atau sedang tidak tersedia.'
+                    ];
+                }
+
+                $usedProductId = (int)$usedRow['id'];
+                $stmtLockUsed = $pdo->prepare("
+                    UPDATE used_products
+                    SET status = 'dipesan', is_displayed = FALSE, updated_at = NOW()
+                    WHERE id = :uid
+                ");
+                $stmtLockUsed->execute([':uid' => $usedProductId]);
+            } else {
+                // Cari varian id produk baru & kunci baris untuk validasi stok atomik
+                $stmtVar = $pdo->prepare("
+                    SELECT id, stock FROM product_variants
+                    WHERE product_id = :pid AND storage ILIKE :stg AND color_name ILIKE :col
+                    LIMIT 1
+                    FOR UPDATE
+                ");
+                $stmtVar->execute([
+                    ':pid' => $prodId,
+                    ':stg' => '%' . $newOrder['storage'] . '%',
+                    ':col' => '%' . $newOrder['color'] . '%'
+                ]);
+                $varRow = $stmtVar->fetch(PDO::FETCH_ASSOC);
+
+                if ($varRow) {
+                    $variantId = (int)$varRow['id'];
+                    $availStock = (int)$varRow['stock'];
+                    $reqQty = max(1, (int)$newOrder['qty']);
+                    if ($availStock < $reqQty) {
+                        $pdo->rollBack();
+                        return [
+                            '__conflict' => true,
+                            'message' => $availStock <= 0
+                                ? 'Maaf, stok varian ini sudah habis.'
+                                : "Maaf, stok varian ini tidak mencukupi (tersisa {$availStock} unit)."
+                        ];
+                    }
+                    $stmtDeduct = $pdo->prepare("UPDATE product_variants SET stock = stock - :qty WHERE id = :vid");
+                    $stmtDeduct->execute([':qty' => $reqQty, ':vid' => $variantId]);
+                }
+            }
+
+            // 4. Simpan Order Items
+            $qty = $newOrder['qty'];
+            $unitPrice = $qty > 0 ? ($newOrder['price'] / $qty) : $newOrder['price'];
+            $stmtItem = $pdo->prepare("
+                INSERT INTO order_items (order_id, product_id, variant_id, used_product_id, item_type, qty, unit_price)
+                VALUES (:order_id, :prod_id, :var_id, :used_id, :item_type, :qty, :price)
+            ");
+            $stmtItem->execute([
+                ':order_id' => $orderId,
+                ':prod_id' => $prodId,
+                ':var_id' => $variantId,
+                ':used_id' => $usedProductId,
+                ':item_type' => $itemType,
+                ':qty' => $qty,
+                ':price' => $unitPrice
+            ]);
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        }
+    }
+
+    return $newOrder;
+}
+
+/**
+ * Update status pesanan (Menunggu / Selesai / Batal)
+ */
+function update_order_status(string $code, string $newStatus): bool
+{
+    $pdo = getDB();
+
+    if ($pdo instanceof PDO) {
+        try {
+            $pdo->beginTransaction();
+
+            $stmtPrev = $pdo->prepare("SELECT status FROM orders WHERE order_code = :code LIMIT 1 FOR UPDATE");
+            $stmtPrev->execute([':code' => $code]);
+            $prevStatus = strtolower(trim((string)$stmtPrev->fetchColumn()));
+
+            $nowWib = date('Y-m-d H:i:sP');
+            $stmt = $pdo->prepare("UPDATE orders SET status = :status, updated_at = :updated_at WHERE order_code = :code");
+            $stmt->execute([
+                ':status' => $newStatus,
+                ':updated_at' => $nowWib,
+                ':code' => $code
+            ]);
+
+            if ($newStatus === 'Batal' && $prevStatus !== 'batal') {
+                $stmtVarItems = $pdo->prepare("
+                    SELECT oi.variant_id, oi.qty
+                    FROM order_items oi
+                    JOIN orders o ON o.id = oi.order_id
+                    WHERE o.order_code = :code AND oi.variant_id IS NOT NULL
+                ");
+                $stmtVarItems->execute([':code' => $code]);
+                $varItems = $stmtVarItems->fetchAll(PDO::FETCH_ASSOC);
+                if (!empty($varItems)) {
+                    $stmtRestore = $pdo->prepare("UPDATE product_variants SET stock = stock + :qty WHERE id = :vid");
+                    foreach ($varItems as $vi) {
+                        $stmtRestore->execute([':qty' => max(1, (int)$vi['qty']), ':vid' => (int)$vi['variant_id']]);
+                    }
+                }
+            }
+
+            $stmtUsedIds = $pdo->prepare("
+                SELECT oi.used_product_id
+                FROM order_items oi
+                JOIN orders o ON o.id = oi.order_id
+                WHERE o.order_code = :code AND oi.used_product_id IS NOT NULL
+            ");
+            $stmtUsedIds->execute([':code' => $code]);
+            $usedIds = $stmtUsedIds->fetchAll(PDO::FETCH_COLUMN);
+
+            if (!empty($usedIds)) {
+                if ($newStatus === 'Selesai') {
+                    $stmtUpdUsed = $pdo->prepare("UPDATE used_products SET status = 'terjual', is_displayed = FALSE, updated_at = NOW() WHERE id = :uid");
+                    foreach ($usedIds as $uid) {
+                        $stmtUpdUsed->execute([':uid' => (int)$uid]);
+                    }
+                } elseif ($newStatus === 'Batal') {
+                    $stmtUpdUsed = $pdo->prepare("UPDATE used_products SET status = 'tersedia', is_displayed = TRUE, updated_at = NOW() WHERE id = :uid");
+                    foreach ($usedIds as $uid) {
+                        $stmtUpdUsed->execute([':uid' => (int)$uid]);
+                    }
+                }
+            }
+
+            $pdo->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            return false;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Menghapus pesanan
+ */
+function delete_order(string $code): bool
+{
+    $pdo = getDB();
+
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare("DELETE FROM orders WHERE order_code = :code");
+            return $stmt->execute([':code' => $code]);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Menghitung ringkasan statistik pembelian dari database PBL
+ */
+function get_order_stats(): array
+{
+    $pdo = getDB();
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->query("
+                SELECT 
+                    COUNT(DISTINCT o.id) AS total_orders,
+                    COUNT(DISTINCT CASE WHEN o.status = 'Menunggu' THEN o.id END) AS total_menunggu,
+                    COUNT(DISTINCT CASE WHEN o.status = 'Selesai' THEN o.id END) AS total_selesai,
+                    COUNT(DISTINCT CASE WHEN o.status = 'Batal' THEN o.id END) AS total_batal,
+                    COALESCE(SUM(CASE WHEN o.status = 'Selesai' THEN oi.qty * oi.unit_price ELSE 0 END), 0) AS total_omset
+                FROM orders o
+                LEFT JOIN order_items oi ON o.id = oi.order_id
+            ");
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                return [
+                    'total' => (int) $row['total_orders'],
+                    'menunggu' => (int) $row['total_menunggu'],
+                    'selesai' => (int) $row['total_selesai'],
+                    'batal' => (int) $row['total_batal'],
+                    'omset' => (float) $row['total_omset']
+                ];
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    $orders = get_orders();
+    $total = count($orders);
+    $menunggu = 0;
+    $selesai = 0;
+    $batal = 0;
+    $omset = 0;
+
+    foreach ($orders as $o) {
+        $st = strtolower($o['status'] ?? 'menunggu');
+        if (in_array($st, ['menunggu', 'baru', 'pending'], true)) {
+            $menunggu++;
+        } elseif (in_array($st, ['selesai', 'dikonfirmasi', 'lunas'], true)) {
+            $selesai++;
+            $omset += (float) ($o['price'] ?? 0);
+        } elseif ($st === 'batal') {
+            $batal++;
+        }
+    }
+
+    return [
+        'total' => $total,
+        'menunggu' => $menunggu,
+        'selesai' => $selesai,
+        'batal' => $batal,
+        'omset' => $omset
+    ];
+}
+
+/**
+ * Mencari data produk (termasuk foto utama & kategori) yang cocok dengan order
+ */
+function get_order_product_info(array $order): array
+{
+    require_once __DIR__ . '/product-model.php';
+    static $products = null;
+    if ($products === null) {
+        $products = get_db_products();
+    }
+
+    $orderProd = strtolower(preg_replace('/[^a-z0-9]/', '', $order['product_name'] ?? ''));
+
+    foreach ($products as $p) {
+        $cleanP = strtolower(preg_replace('/[^a-z0-9]/', '', $p['name'] ?? ''));
+        if ($cleanP === $orderProd) {
+            return [
+                'name' => $p['name'],
+                'category' => $p['cat'] ?? 'iPhone Series',
+                'img' => $p['img'] ?? 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp',
+                'condition' => $p['condition'] ?? 'Baru'
+            ];
+        }
+    }
+
+    foreach ($products as $p) {
+        $cleanP = strtolower(preg_replace('/[^a-z0-9]/', '', $p['name'] ?? ''));
+        if (!empty($cleanP) && (str_contains($orderProd, $cleanP) || str_contains($cleanP, $orderProd))) {
+            return [
+                'name' => $p['name'],
+                'category' => $p['cat'] ?? 'iPhone Series',
+                'img' => $p['img'] ?? 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp',
+                'condition' => $p['condition'] ?? 'Baru'
+            ];
+        }
+    }
+
+    return [
+        'name' => $order['product_name'] ?? 'iPhone',
+        'category' => 'Apple iPhone',
+        'img' => 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp',
+        'condition' => $order['item_type'] ?? 'Baru'
+    ];
+}
