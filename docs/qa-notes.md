@@ -1,3 +1,4 @@
 # QA & Review Log - NAFA iSTORE
 
 - `2026-11-13` (ivanbaktiars14-spec): test(qa): uji skenario reorder nomor sama dan pemblokiran akun blacklist
+- `2026-11-14` (Najwa Viola Hanafi): style(ui): hapus teks (1 unit) pada sticky summary halaman detail produk
