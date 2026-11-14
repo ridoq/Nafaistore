@@ -4,3 +4,4 @@
 - `2026-11-14` (Najwa Viola Hanafi): style(ui): hapus teks (1 unit) pada sticky summary halaman detail produk
 - `2026-11-14` (Najwa Viola Hanafi): style(ui): hilangkan teks selisih harga (+Rp...) pada pilihan kapasitas
 - `2026-11-14` (Najwa Viola Hanafi): style(ui): tambah border putus-putus pada swatch warna stok habis
+- `2026-11-14` (ridoq): feat(ui): ubah label tombol beli menjadi Habis saat varian stok kosong
