@@ -8,3 +8,4 @@
 - `2026-11-14` (Najwa Viola Hanafi): style(home): ganti tile produk unggulan beranda menjadi iPhone 16 baru
 - `2026-11-15` (ivanbaktiars14-spec): test(ui): verifikasi state disabled tombol Habis dan border swatch stok 0
 - `2026-11-15` (Najwa Viola Hanafi): feat(ui): tambah section 3 Syarat & Ketentuan Pickup pada halaman checkout
+- `2026-11-15` (ivanbaktiars14-spec): feat(js): wajibkan centang checkbox fTerms sebelum konfirmasi pesanan pickup
