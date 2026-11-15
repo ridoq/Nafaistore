@@ -6,3 +6,4 @@
 - `2026-11-14` (Najwa Viola Hanafi): style(ui): tambah border putus-putus pada swatch warna stok habis
 - `2026-11-14` (ridoq): feat(ui): ubah label tombol beli menjadi Habis saat varian stok kosong
 - `2026-11-14` (Najwa Viola Hanafi): style(home): ganti tile produk unggulan beranda menjadi iPhone 16 baru
+- `2026-11-15` (ivanbaktiars14-spec): test(ui): verifikasi state disabled tombol Habis dan border swatch stok 0
