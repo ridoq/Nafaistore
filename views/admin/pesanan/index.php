@@ -89,15 +89,15 @@ rsort($available_years);
                 <?php $hasWaitingOrders = ($stats['menunggu'] > 0); ?>
                 <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div class="rounded-2xl border <?= $hasWaitingOrders ? 'border-[#C5B595] bg-cream shadow-sm' : 'border-silver-200 bg-white shadow-2xs' ?> p-5 transition">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Produk Dipesan</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Menunggu Pickup</p>
                         <p class="mt-2 text-2xl font-bold text-ink"><?= $stats['menunggu'] ?> <span class="text-xs <?= $hasWaitingOrders ? 'font-medium text-neutral-600' : 'font-normal text-neutral-400' ?>">pesanan</span></p>
                     </div>
                     <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Produk Terjual</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Selesai Diambil</p>
                         <p class="mt-2 text-2xl font-bold text-ink"><?= $stats['selesai'] ?> <span class="text-xs font-normal text-neutral-400">pesanan</span></p>
                     </div>
                     <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Total Pesanan</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Total Pembelian</p>
                         <p class="mt-2 text-2xl font-bold text-ink"><?= $stats['total'] ?> <span class="text-xs font-normal text-neutral-400">transaksi</span></p>
                     </div>
                 </div>
