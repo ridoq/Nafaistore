@@ -283,7 +283,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-silver-200 pb-7">
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-400">NAFA iSTORE · Pickup In Store</p>
-            <h2 class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Bukti Pemesanan Pickup</h2>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Invoice Pembelian</h2>
             <p class="mt-1 text-xs text-neutral-500">Tunjukkan kode pesanan ini saat pengambilan unit di gerai.</p>
           </div>
           <div class="text-left sm:text-right">
