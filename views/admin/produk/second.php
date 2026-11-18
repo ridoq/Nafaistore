@@ -177,12 +177,7 @@ usort($products_second, static function ($a, $b) {
                             if (preg_match('/(\d+)\s*%/', $kondisi, $m)) {
                                 $kondisi = $m[1] . '%';
                             }
-                            $bh = trim((string)($product['battery_health'] ?? ($product['specs']['Battery Health'] ?? '')));
-                            if ($bh === '') {
-                                $bh = '—';
-                            } elseif (is_numeric($bh)) {
-                                $bh .= '%';
-                            }
+                            $bh = $product['specs']['Battery Health'] ?? '—';
                             $specLabel = $product['spec'] ?? '';
                             $displayMeta = $specLabel;
                             if ($kondisi && !str_contains($specLabel, $kondisi)) {
