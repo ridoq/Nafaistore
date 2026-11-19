@@ -5,3 +5,4 @@
 - `2026-11-19` (Nasdaldi): perf(db): optimasi query v_orders_summary dan indexing order_code
 - `2026-11-19` (Nasdaldi): fix(helper): rapikan format nomor WhatsApp dan tautan chat admin
 - `2026-11-19` (ridoq): style(blog): selaraskan tipografi ringkasan dan waktu baca artikel blog
+- `2026-11-19` (ridoq): style(kontak): selaraskan kartu jam operasional dan embed peta gerai
