@@ -6,3 +6,4 @@
 - `2026-11-19` (Nasdaldi): fix(helper): rapikan format nomor WhatsApp dan tautan chat admin
 - `2026-11-19` (ridoq): style(blog): selaraskan tipografi ringkasan dan waktu baca artikel blog
 - `2026-11-19` (ridoq): style(kontak): selaraskan kartu jam operasional dan embed peta gerai
+- `2026-11-19` (ivanbaktiars14-spec): test(public): uji regresi seluruh halaman publik desktop dan mobile
