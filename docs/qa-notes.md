@@ -7,3 +7,4 @@
 - `2026-11-19` (ridoq): style(blog): selaraskan tipografi ringkasan dan waktu baca artikel blog
 - `2026-11-19` (ridoq): style(kontak): selaraskan kartu jam operasional dan embed peta gerai
 - `2026-11-19` (ivanbaktiars14-spec): test(public): uji regresi seluruh halaman publik desktop dan mobile
+- `2026-11-20` (Nasdaldi): fix(seed): pastikan kategori iPhone 18 Pro sesuai dengan iPhone 18 Series
