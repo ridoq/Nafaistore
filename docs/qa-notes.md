@@ -6,3 +6,4 @@
 - `2026-11-21` (ridoq): style(admin): perjelas badge status Aktif dan Blacklist pada Kelola Customer
 - `2026-11-21` (Nasdaldi): feat(layout): tampilkan badge jumlah pesanan aktif pada sidebar admin
 - `2026-11-21` (ridoq): fix(js): perbaiki sinkronisasi HTML editor sebelum submit form artikel blog
+- `2026-11-21` (ivanbaktiars14-spec): test(security): verifikasi escaping htmlspecialchars pada seluruh form admin
