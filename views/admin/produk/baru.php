@@ -126,6 +126,98 @@ foreach ($products_baru as $product) {
         </main>
     </div>
 
-    
+    <!-- Modal Konfirmasi Hapus Model -->
+    <div id="modalDeleteConfirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div id="backdropDeleteConfirm" class="fixed inset-0 bg-black/10 backdrop-blur-[2px] transition-opacity duration-200 cursor-pointer" style="background-color: rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);"></div>
+
+        <div class="relative w-full max-w-sm rounded-3xl border border-silver-200 bg-white p-6 sm:p-7 shadow-2xl shadow-ink/5 transition-all">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>
+            </div>
+            <h3 id="deleteModalTitle" class="mt-4 text-center text-lg font-semibold tracking-tight text-ink">Hapus Model Produk?</h3>
+            <p id="deleteModalDesc" class="mt-2 text-center text-sm font-normal leading-relaxed text-neutral-500">
+                Model ini beserta seluruh variannya akan dihapus dari katalog.
+            </p>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+                <button type="button" id="btnCancelDelete" class="rounded-full border border-silver-300 bg-white px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-ink hover:bg-neutral-50 active:scale-95">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmDelete" class="inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50 active:scale-95">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendingDeleteForm = null;
+        const modalDeleteConfirm = document.getElementById('modalDeleteConfirm');
+        const backdropDeleteConfirm = document.getElementById('backdropDeleteConfirm');
+        const deleteModalDesc = document.getElementById('deleteModalDesc');
+        const btnCancelDelete = document.getElementById('btnCancelDelete');
+        const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+        function openDeleteModal(formEl) {
+            if (!modalDeleteConfirm || !formEl) return;
+            pendingDeleteForm = formEl;
+            const modelName = formEl.dataset.modelName || 'ini';
+            if (deleteModalDesc) {
+                deleteModalDesc.textContent = `Model ${modelName} beserta seluruh variannya akan dihapus dari katalog.`;
+            }
+            modalDeleteConfirm.classList.remove('hidden');
+            modalDeleteConfirm.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            if (!modalDeleteConfirm) return;
+            modalDeleteConfirm.classList.add('hidden');
+            modalDeleteConfirm.classList.remove('flex');
+            pendingDeleteForm = null;
+        }
+
+        document.querySelectorAll('.btn-delete-model').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const formEl = btn.closest('.delete-model-form');
+                openDeleteModal(formEl);
+            });
+        });
+
+        if (btnCancelDelete) btnCancelDelete.addEventListener('click', closeDeleteModal);
+        if (backdropDeleteConfirm) backdropDeleteConfirm.addEventListener('click', closeDeleteModal);
+        if (btnConfirmDelete) {
+            btnConfirmDelete.addEventListener('click', () => {
+                if (pendingDeleteForm) {
+                    btnConfirmDelete.disabled = true;
+                    btnConfirmDelete.textContent = 'Menghapus...';
+                    pendingDeleteForm.submit();
+                }
+            });
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modalDeleteConfirm && !modalDeleteConfirm.classList.contains('hidden')) {
+                closeDeleteModal();
+            }
+        });
+        let selectedCategory = 'all';
+        const search = document.getElementById('modelSearchInput');
+        function applyModelFilters() {
+            const query = search.value.trim().toLocaleLowerCase('id');
+            let visible = 0;
+            document.querySelectorAll('.model-card').forEach(card => {
+                const match = (!query || card.dataset.name.includes(query)) && (selectedCategory === 'all' || card.dataset.cat === selectedCategory);
+                card.classList.toggle('hidden', !match);
+                if (match) visible++;
+            });
+            document.getElementById('emptyModels').classList.toggle('hidden', visible > 0);
+        }
+        search.addEventListener('input', applyModelFilters);
+        document.querySelectorAll('.cat-pill').forEach(button => button.addEventListener('click', () => {
+            selectedCategory = button.dataset.cat;
+            document.querySelectorAll('.cat-pill').forEach(item => item.className = 'cat-pill rounded-full bg-silver-100 px-4 py-2 text-xs font-medium text-neutral-600 hover:text-ink');
+            button.className = 'cat-pill rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white';
+            applyModelFilters();
+        }));
+    </script>
 </body>
 </html>
