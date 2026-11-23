@@ -4,3 +4,4 @@
 - `2026-11-23` (Nasdaldi): feat(model): tambah helper get_second_unit_status untuk status unit second
 - `2026-11-23` (ridoq): feat(admin): disable tombol Edit dan Hapus unit second saat status Dipesan
 - `2026-11-23` (ivanbaktiars14-spec): test(admin): uji blokir akses langsung edit-second saat unit berstatus dipesan
+- `2026-11-23` (Nasdaldi): fix(model): sertakan array variants langsung dan perbaikan db_update_variant by variant_id
