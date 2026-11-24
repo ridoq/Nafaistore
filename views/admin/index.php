@@ -219,11 +219,11 @@ $total_blogs = $blog_counts['all'] ?? 5;
             <?php $hasWaitingOrders = ($order_stats['menunggu'] > 0); ?>
             <section class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="rounded-2xl border <?= $hasWaitingOrders ? 'border-[#C5B595] bg-cream shadow-sm' : 'border-silver-200 bg-white shadow-2xs' ?> p-5 transition">
-                    <p class="text-xs font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Menunggu Pickup</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Produk Dipesan</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $order_stats['menunggu'] ?> <span class="text-sm <?= $hasWaitingOrders ? 'font-medium text-neutral-600' : 'font-normal text-neutral-400' ?>">pesanan</span></p>
                 </div>
                 <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Pembelian</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Pesanan</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $order_stats['total'] ?> <span class="text-sm font-normal text-neutral-400">pesanan</span></p>
                 </div>
                 <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
