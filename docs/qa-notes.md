@@ -6,3 +6,4 @@
 - `2026-11-23` (ivanbaktiars14-spec): test(admin): uji blokir akses langsung edit-second saat unit berstatus dipesan
 - `2026-11-23` (Nasdaldi): fix(model): sertakan array variants langsung dan perbaikan db_update_variant by variant_id
 - `2026-11-24` (ridoq): fix(ctrl): teruskan variant_id dan status HTTP 422 pada varianAction
+- `2026-11-24` (ridoq): fix(admin): perbaiki fetch stok per varian dan modal hapus di varian-baru.php
