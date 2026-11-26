@@ -2,3 +2,4 @@
 
 - `2026-11-25` (ridoq): feat(blog): tambah popup konfirmasi Jadikan Draft dan Hapus di blog/index.php
 - `2026-11-25` (ridoq): feat(blog): tambah popup konfirmasi Publikasikan dan Hapus di blog/draft.php
+- `2026-11-26` (ridoq): feat(blog): integrasi popup konfirmasi Simpan Draft dan Publikasikan di tambah.php
