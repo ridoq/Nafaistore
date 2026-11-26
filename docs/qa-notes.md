@@ -5,3 +5,4 @@
 - `2026-11-26` (ridoq): feat(blog): integrasi popup konfirmasi Simpan Draft dan Publikasikan di tambah.php
 - `2026-11-26` (ridoq): feat(blog): integrasi popup konfirmasi Simpan Draft dan Publikasikan di edit.php
 - `2026-11-26` (ridoq): test(blog): uji sintaks JS dan hilangkan confirm native pada seluruh menu blog
+- `2026-11-26` (ridoq): feat(ui): tambah modal konfirmasi Blacklist dan Hapus Blacklist di Kelola Customer
