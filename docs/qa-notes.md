@@ -4,3 +4,4 @@
 - `2026-11-25` (ridoq): feat(blog): tambah popup konfirmasi Publikasikan dan Hapus di blog/draft.php
 - `2026-11-26` (ridoq): feat(blog): integrasi popup konfirmasi Simpan Draft dan Publikasikan di tambah.php
 - `2026-11-26` (ridoq): feat(blog): integrasi popup konfirmasi Simpan Draft dan Publikasikan di edit.php
+- `2026-11-26` (ridoq): test(blog): uji sintaks JS dan hilangkan confirm native pada seluruh menu blog
