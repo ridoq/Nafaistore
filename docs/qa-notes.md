@@ -7,3 +7,4 @@
 - `2026-11-26` (ridoq): test(blog): uji sintaks JS dan hilangkan confirm native pada seluruh menu blog
 - `2026-11-26` (ridoq): feat(ui): tambah modal konfirmasi Blacklist dan Hapus Blacklist di Kelola Customer
 - `2026-11-26` (ridoq): test(user): verifikasi alur popup blacklist dan hapus blacklist pelanggan
+- `2026-11-27` (ridoq): feat(admin): gunakan modal konfirmasi untuk tombol Hapus akun admin
