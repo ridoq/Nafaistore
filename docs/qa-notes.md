@@ -9,3 +9,4 @@
 - `2026-11-26` (ridoq): test(user): verifikasi alur popup blacklist dan hapus blacklist pelanggan
 - `2026-11-27` (ridoq): feat(admin): gunakan modal konfirmasi untuk tombol Hapus akun admin
 - `2026-11-27` (ridoq): feat(admin): tambah modal konfirmasi sebelum Simpan Perubahan Profil Toko
+- `2026-11-27` (ridoq): test(admin): uji validasi form dan modal konfirmasi user & profil toko
