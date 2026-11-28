@@ -115,7 +115,7 @@ function getCurrentTime() {
 function getMinPickupDateTime() {
   const dt = getCurrentTime();
   dt.setMinutes(0, 0, 0);
-  dt.setHours(dt.getHours() + 24);
+  dt.setHours(dt.getHours() + 6);
   return dt;
 }
 
@@ -163,7 +163,7 @@ function syncPickupTimeOptions() {
   const selectedDate = fDate ? fDate.value : "";
 
   if (fDate && selectedDate && selectedDate < earliestStr) {
-    if (fDateErr) fDateErr.textContent = "Tanggal terlalu awal (minimal 24 jam dari sekarang).";
+    if (fDateErr) fDateErr.textContent = "Tanggal terlalu awal (minimal 6 jam dari sekarang).";
     showError(fDate, true);
   } else if (fDate) {
     if (fDateErr) fDateErr.textContent = "Pilih tanggal pengambilan.";
@@ -226,7 +226,7 @@ function setMinDate() {
       month: "short",
       year: "numeric",
     });
-    pickupMinHint.textContent = `Min. 24 jam (paling cepat ${dateLabel}, ${displayHour} WIB)`;
+    pickupMinHint.textContent = `Min. 6 jam (paling cepat ${dateLabel}, ${displayHour} WIB)`;
   }
 
   if (!fDate.dataset.scheduleListener) {
@@ -359,7 +359,7 @@ async function handlePickupOrder(customerData, checkoutForm, submitBtn) {
   }
 
   if (vSchedule) {
-    showToast("⚠️ Jadwal pengambilan minimal 24 jam dari jam pemesanan");
+    showToast("⚠️ Jadwal pengambilan minimal 6 jam dari jam pemesanan");
     return;
   }
 
