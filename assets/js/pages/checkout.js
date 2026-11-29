@@ -665,7 +665,7 @@ function downloadInvoice() {
   ctx.textAlign = "left";
   ctx.fillStyle = "#0A0A0A";
   ctx.font = "700 28px Inter, system-ui, sans-serif";
-  ctx.fillText("Invoice Pembelian", padX, y);
+  ctx.fillText("Bukti Pemesanan Pickup", padX, y);
 
   ctx.textAlign = "right";
   ctx.font = "700 24px monospace";
