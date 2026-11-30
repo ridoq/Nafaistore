@@ -2,3 +2,4 @@
 
 - `2026-11-30` (ridoq): feat(model): tambah get_public_db_products dan db_toggle_used_display
 - `2026-11-30` (ridoq): feat(ctrl): tambah action toggle_display_second di ProductController
+- `2026-11-30` (ridoq): feat(admin): tambah tombol Hide/Show Display dan mode Terjual khusus Hapus di detail-second.php
