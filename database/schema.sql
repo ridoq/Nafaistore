@@ -142,6 +142,7 @@ CREATE TABLE used_products (
     color_name VARCHAR(50) NOT NULL,    -- e.g. 'Blue'
     price NUMERIC(15, 2) NOT NULL,      -- e.g. 9499000
     status VARCHAR(30) NOT NULL DEFAULT 'tersedia', -- 'tersedia', 'dipesan', 'terjual'
+    is_displayed BOOLEAN NOT NULL DEFAULT TRUE,    -- kontrol tampil/sembunyi di katalog publik
     kondisi VARCHAR(50) NOT NULL,       -- e.g. '99%'
     battery_health VARCHAR(20) NOT NULL,-- e.g. '92%'
     kelengkapan VARCHAR(100) NOT NULL,  -- e.g. 'Fullset Box + Cable'
