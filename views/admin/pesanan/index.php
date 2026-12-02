@@ -211,8 +211,8 @@ rsort($available_years);
                         <div class="w-full sm:w-36">
                             <select id="statusFilter" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
                                 <option value="all">Semua Status</option>
-                                <option value="Menunggu">Menunggu</option>
-                                <option value="Selesai">Selesai</option>
+                                <option value="Menunggu">Dipesan</option>
+                                <option value="Selesai">Terjual</option>
                                 <option value="Batal">Batal</option>
                             </select>
                         </div>
@@ -700,11 +700,11 @@ rsort($available_years);
                 const st = (order.status || 'Menunggu').toLowerCase();
                 let statusBadgeHtml = '';
                 if (st === 'selesai') {
-                    statusBadgeHtml = `<span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/80">Selesai</span>`;
+                    statusBadgeHtml = `<span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/80">Terjual</span>`;
                 } else if (st === 'batal') {
                     statusBadgeHtml = `<span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 border border-red-200/80">Batal</span>`;
                 } else {
-                    statusBadgeHtml = `<span class="inline-flex items-center rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-semibold text-neutral-800 border border-silver-300">Menunggu</span>`;
+                    statusBadgeHtml = `<span class="inline-flex items-center rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-semibold text-neutral-800 border border-silver-300">Dipesan</span>`;
                 }
 
                 return `
