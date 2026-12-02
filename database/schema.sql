@@ -510,3 +510,54 @@ BEGIN
     RETURN (v_new_valuation + v_used_valuation);
 END;
 $$;
+
+-- =====================================================================
+-- 16. VERIFICATION QUERIES (Cek Indexes, Views, Materialized Views & Functions)
+-- =====================================================================
+
+-- A. Cek seluruh Index pada schema public
+SELECT
+    tablename,
+    indexname,
+    indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+ORDER BY tablename, indexname;
+
+-- B. Cek seluruh View & Materialized View pada schema public
+SELECT
+    table_name AS view_name,
+    'VIEW' AS view_type
+FROM information_schema.views
+WHERE table_schema = 'public'
+UNION ALL
+SELECT
+    matviewname AS view_name,
+    'MATERIALIZED VIEW' AS view_type
+FROM pg_matviews
+WHERE schemaname = 'public'
+ORDER BY view_type, view_name;
+
+-- C. Cek seluruh Stored Function pada schema public
+SELECT
+    p.proname AS function_name,
+    pg_get_function_identity_arguments(p.oid) AS arguments,
+    pg_get_function_result(p.oid) AS return_type
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+ORDER BY p.proname;
+
+-- D. Contoh uji pemanggilan View, Materialized View & Function (jalankan setelah seeders.sql):
+-- SELECT * FROM v_orders_summary ORDER BY created_at DESC LIMIT 5;
+-- SELECT * FROM v_product_catalog ORDER BY product_id ASC LIMIT 5;
+-- SELECT * FROM v_used_products_detail ORDER BY used_product_id ASC LIMIT 5;
+-- REFRESH MATERIALIZED VIEW mv_monthly_sales_report;
+-- SELECT * FROM mv_monthly_sales_report;
+-- REFRESH MATERIALIZED VIEW mv_best_selling_products;
+-- SELECT * FROM mv_best_selling_products LIMIT 5;
+-- SELECT fn_calculate_order_total(1) AS order_total;
+-- SELECT fn_calculate_customer_spending(1) AS customer_spending;
+-- SELECT fn_calculate_monthly_revenue(2026, 11) AS monthly_revenue;
+-- SELECT fn_calculate_product_stock_total(1) AS product_stock_total;
+-- SELECT fn_calculate_inventory_valuation() AS inventory_valuation;

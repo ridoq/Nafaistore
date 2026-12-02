@@ -247,7 +247,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
 
                         <!-- 4. Harga -->
                         <div class="mt-1">
-                            <span class="block text-[11px] font-normal text-neutral-400">Mulai dari</span>
+                            <span class="block text-[11px] font-normal text-neutral-400">Start from</span>
                             <p class="text-sm sm:text-base font-bold text-ink">
                                 Rp <?= number_format($prod['price'], 0, ',', '.') ?>
                             </p>
