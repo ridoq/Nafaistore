@@ -1,0 +1,138 @@
+/* ============================================================
+   CUSTOM SELECT COMPONENT — NAFA iSTORE
+   Apple-inspired minimalist clean modern select dropdown
+   ============================================================ */
+
+.custom-select-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* Native select 100% hidden visually and structurally so only the custom one shows */
+select.custom-select-native,
+.custom-select-native {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  pointer-events: none !important;
+  clip: rect(0, 0, 0, 0) !important;
+  overflow: hidden !important;
+  z-index: -9999 !important;
+  box-shadow: none !important;
+}
+
+/* Trigger Button — Always Clean Pure White */
+.custom-select-trigger {
+  user-select: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  background-color: #ffffff !important;
+  border: 1px solid #e8e8e8 !important; /* border-silver-200 */
+  color: #0a0a0a !important; /* text-ink */
+  transition: all 180ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.custom-select-trigger:hover {
+  background-color: #fafafa !important;
+  border-color: #d9d9d9 !important;
+}
+
+.custom-select-trigger:focus-visible,
+.custom-select-trigger:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+  border-color: #0a0a0a !important;
+}
+
+/* Floating Dropdown Menu */
+.custom-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 70;
+  background-color: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.09);
+  border-radius: 1.25rem; /* rounded-2xl */
+  padding: 0.375rem;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  max-height: 16rem; /* 256px */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d4 transparent;
+  transform-origin: top;
+  animation: selectMenuFadeIn 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes selectMenuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Custom WebKit Scrollbar inside Menu */
+.custom-select-menu::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-select-menu::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+.custom-select-menu::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 999px;
+}
+.custom-select-menu::-webkit-scrollbar-thumb:hover {
+  background: #0a0a0a;
+}
+
+/* Individual Option Items */
+.custom-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.75rem; /* rounded-xl */
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: #404040;
+  cursor: pointer;
+  user-select: none;
+  transition: all 120ms ease;
+}
+
+.custom-select-option:hover:not(.is-disabled) {
+  background-color: #f5f5f5; /* silver-100 */
+  color: #0a0a0a; /* ink */
+}
+
+.custom-select-option.is-selected {
+  background-color: #f5f5f5;
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+.custom-select-option.is-disabled {
+  color: #a3a3a3;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
