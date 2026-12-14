@@ -104,6 +104,13 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                                 WhatsApp: <a href="https://wa.me/<?= $cleanGuestPhone ?>" target="_blank" class="text-ink underline"><?= htmlspecialchars($order['customer_phone']) ?></a>
                                 <?= !empty($order['customer_email']) ? ' · Email: ' . htmlspecialchars($order['customer_email']) : '' ?>
                             </p>
+                            <?php if ($st === 'selesai' && !empty($order['staff_nama'])): ?>
+                            <p class="text-xs text-emerald-700 mt-1">Diverifikasi oleh: <span class="font-semibold"><?= htmlspecialchars($order['staff_nama']) ?></span></p>
+                            <?php elseif ($st === 'batal' && !empty($order['staff_nama'])): ?>
+                            <p class="text-xs text-red-600 mt-1">Dibatalkan oleh: <span class="font-semibold"><?= htmlspecialchars($order['staff_nama']) ?></span></p>
+                            <?php elseif ($st !== 'selesai' && $st !== 'batal'): ?>
+                            <p class="text-xs text-neutral-400 mt-1">Staf penanggung jawab: <span class="font-medium">Menunggu verifikasi admin</span></p>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Aksi Customer (Atas): Blacklist Customer & Hubungi WA Pelanggan (Icon-only + Konfirmasi) -->

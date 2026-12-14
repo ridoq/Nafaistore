@@ -34,6 +34,9 @@ function get_orders(): array
                     s.sesi_jam,
                     s.status,
                     s.catatan,
+                    s.user_id,
+                    s.staff_nama,
+                    s.staff_role,
                     s.created_at,
                     s.updated_at,
                     s.total_harga,
@@ -73,6 +76,9 @@ function get_orders(): array
                         'tipe_pemesanan' => $r['tipe_pemesanan'] ?? 'store_pickup',
                         'note' => $r['catatan'] ?? '',
                         'status' => $r['status'] ?? 'Menunggu',
+                        'user_id' => !empty($r['user_id']) ? (int)$r['user_id'] : null,
+                        'staff_nama' => $r['staff_nama'] ?? null,
+                        'staff_role' => $r['staff_role'] ?? null,
                         'created_at' => $r['created_at'] ?? date('Y-m-d H:i:s'),
                         'updated_at' => $r['updated_at'] ?? ($r['created_at'] ?? date('Y-m-d H:i:s'))
                     ];
@@ -171,7 +177,7 @@ function save_order(array $data): array
             //    meski nomor HP sama di tabel customers memakai data berbeda)
             $stmtOrd = $pdo->prepare("
                 INSERT INTO orders (order_code, customer_id, customer_name, customer_email, user_id, tipe_pemesanan, tanggal_kunjungan, sesi_jam, status, catatan, created_at, updated_at)
-                VALUES (:code, :cust_id, :cust_name, :cust_email, 3, :tipe, :tgl, :sesi, 'Menunggu', :catatan, NOW(), NOW())
+                VALUES (:code, :cust_id, :cust_name, :cust_email, NULL, :tipe, :tgl, :sesi, 'Menunggu', :catatan, NOW(), NOW())
                 RETURNING id
             ");
             $stmtOrd->execute([
@@ -331,7 +337,7 @@ function save_order(array $data): array
 /**
  * Update status pesanan (Menunggu / Selesai / Batal)
  */
-function update_order_status(string $code, string $newStatus): bool
+function update_order_status(string $code, string $newStatus, ?int $staffUserId = null): bool
 {
     $pdo = getDB();
 
@@ -343,13 +349,31 @@ function update_order_status(string $code, string $newStatus): bool
             $stmtPrev->execute([':code' => $code]);
             $prevStatus = strtolower(trim((string)$stmtPrev->fetchColumn()));
 
+            if ($staffUserId === null && session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user_id'])) {
+                $staffUserId = (int)$_SESSION['user_id'];
+            }
+            $resolvedStaffId = null;
+            if ($staffUserId !== null && $staffUserId > 0) {
+                $stmtUsr = $pdo->prepare("SELECT id FROM users WHERE id = :uid LIMIT 1");
+                $stmtUsr->execute([':uid' => $staffUserId]);
+                $foundUid = $stmtUsr->fetchColumn();
+                if ($foundUid !== false) {
+                    $resolvedStaffId = (int)$foundUid;
+                }
+            }
+
             $nowWib = date('Y-m-d H:i:sP');
-            $stmt = $pdo->prepare("UPDATE orders SET status = :status, updated_at = :updated_at WHERE order_code = :code");
-            $stmt->execute([
+            $setUserSql = $resolvedStaffId !== null ? ", user_id = :user_id" : "";
+            $stmt = $pdo->prepare("UPDATE orders SET status = :status{$setUserSql}, updated_at = :updated_at WHERE order_code = :code");
+            $params = [
                 ':status' => $newStatus,
                 ':updated_at' => $nowWib,
                 ':code' => $code
-            ]);
+            ];
+            if ($resolvedStaffId !== null) {
+                $params[':user_id'] = $resolvedStaffId;
+            }
+            $stmt->execute($params);
 
             if ($newStatus === 'Batal' && $prevStatus !== 'batal') {
                 $stmtVarItems = $pdo->prepare("

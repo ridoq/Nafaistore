@@ -54,7 +54,8 @@ class OrderController {
             } elseif ($statusParam === 'menunggu') {
                 $status = 'Menunggu';
             }
-            $updated = update_order_status($code, $status);
+            $staffId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+            $updated = update_order_status($code, $status, $staffId);
         }
 
         if ($isAjax) {
