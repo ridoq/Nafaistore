@@ -215,6 +215,7 @@ class ProductController {
                     'rating' => 5,
                     'sold' => 0,
                     'img' => $mainImg,
+                    'thumbnail_image' => $mainImg,
                     'colors' => $colors,
                     'colorImages' => $colorImages,
                     'colorStock' => $colorStock,
@@ -295,7 +296,7 @@ class ProductController {
                     'name' => $name,
                     'cat' => $cat,
                     'condition' => 'Second',
-                    'status' => trim($_POST['status'] ?? 'tersedia'),
+                    'status' => 'tersedia',
                     'storage' => $storage,
                     'color_name' => $color_name,
                     'spec' => $spec,
@@ -304,6 +305,7 @@ class ProductController {
                     'rating' => 4.8,
                     'sold' => 0,
                     'img' => $mainImg,
+                    'thumbnail_image' => $mainImg,
                     'angleImages' => $angleImages,
                     'colors' => [$color_name ?: 'Default'],
                     'storages' => [
@@ -328,7 +330,7 @@ class ProductController {
                     'price' => $price,
                     'storage' => $storage,
                     'color_name' => $color_name,
-                    'status' => trim($_POST['status'] ?? 'tersedia'),
+                    'status' => 'tersedia',
                     'kondisi' => $kondisi,
                     'battery_health' => $battery_health,
                     'kelengkapan' => $kelengkapan,
@@ -474,9 +476,16 @@ class ProductController {
         if (($action === 'update_second' || ($action === 'update' && ($_POST['condition'] ?? '') === 'Second')) && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = $_GET['id'] ?? $_POST['id'] ?? '';
             $existingUnit = get_db_product_by_id((string)$id);
-            if ($existingUnit && ($existingUnit['condition'] ?? '') === 'Second' && get_second_unit_status($existingUnit, get_orders()) === 'dipesan') {
-                header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($existingUnit['id']) . '&error=unit-booked'));
-                exit;
+            if ($existingUnit && ($existingUnit['condition'] ?? '') === 'Second') {
+                $existingUnitStatus = get_second_unit_status($existingUnit, get_orders());
+                if ($existingUnitStatus === 'dipesan') {
+                    header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($existingUnit['id']) . '&error=unit-booked'));
+                    exit;
+                }
+                if ($existingUnitStatus === 'terjual') {
+                    header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($existingUnit['id']) . '&error=unit-sold'));
+                    exit;
+                }
             }
             $name = trim($_POST['name'] ?? '');
             $cat = trim($_POST['cat'] ?? '');
@@ -520,10 +529,6 @@ class ProductController {
                     if ($name !== '') $p['name'] = $name;
                     if ($cat !== '') $p['cat'] = $cat;
                     $p['condition'] = 'Second';
-                    $statusInput = trim($_POST['status'] ?? '');
-                    if ($statusInput !== '') {
-                        $p['status'] = $statusInput;
-                    }
                     if ($price > 0) {
                         $p['price'] = $price;
                         if (!empty($p['storages'])) {
@@ -587,7 +592,6 @@ class ProductController {
                 'storage' => $storage,
                 'color_name' => $color_name,
                 'price' => $price,
-                'status' => $statusInput,
                 'kondisi' => $kondisi,
                 'battery_health' => $battery_health,
                 'kelengkapan' => $kelengkapan,
@@ -706,9 +710,24 @@ class ProductController {
             }
         }
 
-        if ($id !== '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Hapus langsung dari PostgreSQL database "PBL"
-            db_delete_product($id);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $id === '') {
+            $fallback = $isSecond ? base_url('views/admin/produk/second.php') : base_url('views/admin/produk/baru.php');
+            header('Location: ' . $fallback);
+            exit;
+        }
+
+        // Hapus dari PostgreSQL database "PBL" dengan validasi ketat ON DELETE RESTRICT
+        $delRes = db_delete_product_detailed($id);
+        if (empty($delRes['ok'])) {
+            if ($isSecond && ($delRes['reason'] ?? '') === 'active_order' && $product) {
+                header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($product['id']) . '&error=unit-booked'));
+                exit;
+            }
+            $errTarget = $isSecond
+                ? base_url('views/admin/produk/second.php?error=' . urlencode($delRes['message'] ?? 'Gagal menghapus unit second.'))
+                : base_url('views/admin/produk/baru.php?error=' . urlencode($delRes['message'] ?? 'Gagal menghapus model produk.'));
+            header('Location: ' . $errTarget);
+            exit;
         }
 
         $target = $isSecond ? base_url('views/admin/produk/second.php?msg=deleted') : base_url('views/admin/produk/baru.php?msg=deleted');

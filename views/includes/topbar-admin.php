@@ -9,8 +9,8 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
 ?>
 <!-- Topbar Konsisten h-[76px] -->
 <header class="flex h-[76px] shrink-0 items-center justify-between border-b border-silver-200 bg-white/90 px-6 backdrop-blur-md sm:px-8">
-    <div class="flex items-center gap-3">
-        <button id="btnToggleSidebar" type="button" class="grid h-10 w-10 place-items-center rounded-xl border border-silver-300 text-neutral-700 transition hover:bg-silver-100 hover:text-ink focus:outline-none" aria-label="Toggle Sidebar" title="Buka/Tutup Sidebar">
+    <div class="flex items-center gap-3 min-w-0">
+        <button id="btnToggleSidebar" type="button" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-silver-300 text-neutral-700 transition hover:bg-silver-100 hover:text-ink focus:outline-none cursor-pointer" aria-label="Toggle Sidebar" title="Buka/Tutup Sidebar">
             <!-- Icon Panel Close (ketika sidebar terbuka) -->
             <svg id="iconSidebarClose" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                 <rect width="18" height="18" x="3" y="3" rx="2.5" />
@@ -24,6 +24,15 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
                 <path d="m13 9 3 3-3 3" />
             </svg>
         </button>
+
+        <!-- Brand ringkas tampil di Topbar pada layar Mobile & Tablet (< 1024px) -->
+        <a href="<?= base_url('views/admin/index.php') ?>" class="lg:hidden flex items-center gap-2 min-w-0">
+            <svg class="shrink-0" width="20" height="23" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#0A0A0A" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+                <text x="11" y="15" text-anchor="middle" font-size="6" font-weight="800" fill="#F6F1E7" font-family="Inter, sans-serif">NF</text>
+            </svg>
+            <span class="truncate text-sm font-bold tracking-wide text-ink">NAFA <span class="italic">i</span>STORE</span>
+        </a>
     </div>
 
     <!-- Profile Option Dropdown -->
@@ -42,6 +51,10 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
                 <p class="mt-0.5 text-xs font-medium text-neutral-500"><?= htmlspecialchars($user_role_label) ?></p>
             </div>
             <div class="pt-1">
+                <a href="<?= base_url('views/admin/profil-akun/index.php') ?>" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-50 hover:text-ink">
+                    <svg class="h-4 w-4 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                    Ganti Password
+                </a>
                 <a href="<?= base_url('index.php') ?>" target="_blank" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-600 transition hover:bg-neutral-50 hover:text-ink">
                     <svg class="h-4 w-4 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Lihat Web Utama
@@ -127,12 +140,35 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
             }
         }
 
-        // 2. Sidebar Toggle (Mobile & Desktop)
+        // 2. Sidebar Toggle (Mobile/Tablet < 1024px & Desktop >= 1024px)
+        const MOBILE_BP = 1024;
+        const closeMobileBtn = document.getElementById('btnCloseSidebarMobile');
+
+        function closeMobileSidebar() {
+            document.body.classList.remove('sidebar-open');
+            if (backdrop) backdrop.classList.add('hidden');
+            updateSidebarIcon(true);
+        }
+
+        function syncSidebarViewportState() {
+            if (window.innerWidth < MOBILE_BP) {
+                const isOpen = document.body.classList.contains('sidebar-open');
+                if (backdrop) backdrop.classList.toggle('hidden', !isOpen);
+                updateSidebarIcon(!isOpen);
+            } else {
+                document.body.classList.remove('sidebar-open');
+                if (backdrop) backdrop.classList.add('hidden');
+                updateSidebarIcon(document.body.classList.contains('sidebar-collapsed'));
+            }
+        }
+
+        syncSidebarViewportState();
+
         if (toggleBtn) {
             toggleBtn.onclick = function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                if (window.innerWidth <= 640) {
+                if (window.innerWidth < MOBILE_BP) {
                     const isOpen = document.body.classList.toggle('sidebar-open');
                     if (backdrop) backdrop.classList.toggle('hidden', !isOpen);
                     updateSidebarIcon(!isOpen);
@@ -143,13 +179,27 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
             };
         }
 
-        // 3. Backdrop Click untuk Mobile
+        // 3. Backdrop & Tombol Close (X) untuk Mobile/Tablet
         if (backdrop) {
-            backdrop.onclick = function(e) {
-                document.body.classList.remove('sidebar-open');
-                backdrop.classList.add('hidden');
-                updateSidebarIcon(true);
+            backdrop.onclick = function() {
+                closeMobileSidebar();
             };
+        }
+        if (closeMobileBtn) {
+            closeMobileBtn.onclick = function(e) {
+                e.preventDefault();
+                closeMobileSidebar();
+            };
+        }
+
+        if (!window.__adminSidebarGlobalBound) {
+            window.__adminSidebarGlobalBound = true;
+            window.addEventListener('resize', syncSidebarViewportState);
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
+                    closeMobileSidebar();
+                }
+            });
         }
     }
 

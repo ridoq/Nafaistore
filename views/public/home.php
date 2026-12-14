@@ -35,7 +35,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
                             class="animate-floaty-slow absolute -right-6 top-6 z-20 hidden items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 shadow-2xl backdrop-blur-md transition hover:border-cream/40 sm:flex lg:-right-8 lg:top-8">
                             <span>
                                 <span class="block text-xs font-semibold text-white">iPhone 18 Pro Max</span>
-                                <span class="block text-[11px] text-cream/70">Mulai Rp29.499.000</span>
+                                <span class="block text-[11px] text-cream/70">Mulai Rp24.999.000</span>
                             </span>
                         </a>
 

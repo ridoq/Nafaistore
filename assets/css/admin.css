@@ -8,19 +8,23 @@ body.admin-shell {
   --admin-line: rgba(10, 10, 10, .09);
   background: var(--admin-bg);
   color: #0a0a0a;
+  height: 100vh;
+  height: 100dvh;
 }
 body.admin-shell > aside {
   width: 20rem;
   flex: 0 0 20rem;
   height: 100vh;
+  height: 100dvh;
   max-height: 100vh;
+  max-height: 100dvh;
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   border-color: var(--admin-line);
   background: #fff;
-  transition: margin-left 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: margin-left 240ms cubic-bezier(0.4, 0, 0.2, 1), transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 body.admin-shell > aside > a:first-child,
 body.admin-shell > aside > div:first-child {
@@ -31,11 +35,16 @@ body.admin-shell > aside > div:first-child {
 }
 body.admin-shell > aside nav {
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 body.admin-shell.sidebar-collapsed > aside {
   margin-left: -20rem;
 }
-body.admin-shell > div.flex-1 { min-width: 0; }
+body.admin-shell > div.flex-1 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
 body.admin-shell header {
   height: 4.75rem;
   min-height: 4.75rem;
@@ -44,9 +53,16 @@ body.admin-shell header {
   background: rgba(255, 255, 255, .92);
 }
 body.admin-shell header h1 { font-size: 1rem; font-weight: 600; letter-spacing: -.025em; }
-body.admin-shell main { width: 100%; max-width: 100%; margin: 0; overflow-y: auto; }
+body.admin-shell main {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
 
-/* Content container: Full width when sidebar is open, centered with left/right space when closed */
+/* Content container: Full width when sidebar is open, centered with balanced space on wide screens when closed */
 .admin-content-container {
   width: 100%;
   max-width: 100%;
@@ -55,12 +71,29 @@ body.admin-shell main { width: 100%; max-width: 100%; margin: 0; overflow-y: aut
   transition: max-width 240ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media (min-width: 641px) {
+@media (min-width: 1280px) {
   body.admin-shell.sidebar-collapsed .admin-content-container,
   body.admin-shell.sidebar-collapsed main > .admin-content-container {
-    max-width: calc(100% - 20rem);
+    max-width: calc(100% - 16rem);
     margin-left: auto;
     margin-right: auto;
+  }
+}
+
+/* Medium Laptop (1024px - 1279px): Compact sticky sidebar so tables & cards breathe */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.admin-shell > aside {
+    width: 17rem;
+    flex: 0 0 17rem;
+  }
+  body.admin-shell.sidebar-collapsed > aside {
+    margin-left: -17rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  #adminSbBackdrop {
+    display: none !important;
   }
 }
 
@@ -69,6 +102,12 @@ body.admin-shell main > div.rounded-3xl,
 body.admin-shell main form.rounded-3xl { border-color: var(--admin-line); border-radius: .9rem; box-shadow: 0 8px 24px rgba(15, 23, 42, .055); }
 body.admin-shell main > .grid > div { transition: border-color 160ms ease, background-color 160ms ease; }
 body.admin-shell main > .grid > div:hover { border-color: rgba(10, 10, 10, .18); }
+body.admin-shell .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+body.admin-shell .overflow-x-auto > table {
+  min-width: 640px;
+}
 body.admin-shell table { border-collapse: separate; border-spacing: 0; }
 body.admin-shell table thead th { color: #858585; font-size: .62rem; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
 body.admin-shell table tbody tr { transition: background-color 140ms ease; }
@@ -84,6 +123,13 @@ body.admin-shell a.rounded-full,
 body.admin-shell button.rounded-full { box-shadow: none; }
 body.admin-shell a.rounded-full:hover,
 body.admin-shell button.rounded-full:hover { transform: none; box-shadow: none; }
+
+/* Safe modal scrolling on short or mobile screens */
+body.admin-shell [role="dialog"] > div.relative {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
 
 body.admin-shell .welcome-heading { max-width: 48rem; margin: 0 auto 2rem; text-align: center; }
 body.admin-shell .welcome-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 68rem; margin: 0 auto; }
@@ -111,47 +157,64 @@ body.admin-shell .store-art { position: relative; width: 82%; height: 9.5rem; ov
 body.admin-shell .store-art img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; opacity: .65; }
 body.admin-shell .store-art b { position: absolute; inset: auto 1rem 1rem; color: white; font-size: 1.2rem; font-weight: 600; letter-spacing: -.04em; text-align: left; }
 body.admin-shell .catalog-preview { max-width: 68rem; margin: 3rem auto 0; }
-@media (max-width: 900px) {
-  body.admin-shell > aside { width: 5rem; flex-basis: 5rem; }
-  body.admin-shell > aside h2,
-  body.admin-shell > aside span.text-base,
-  body.admin-shell > aside p,
-  body.admin-shell > aside nav a,
-  body.admin-shell > aside > div:last-child a { font-size: 0; }
-  body.admin-shell > aside > a:first-child,
-  body.admin-shell > aside > div:first-child,
-  body.admin-shell > aside nav,
-  body.admin-shell > aside > div:last-child { padding-left: .75rem; padding-right: .75rem; }
-  body.admin-shell > aside nav a,
-  body.admin-shell > aside > div:last-child a { justify-content: center; gap: 0; }
-  body.admin-shell.sidebar-collapsed > aside { margin-left: -5rem; }
-  body.admin-shell header, body.admin-shell main { padding-left: 1.25rem; padding-right: 1.25rem; }
-}
-@media (max-width: 640px) {
+
+/* Tablet & Mobile (<= 1023px): Off-canvas slide-over drawer with full readable navigation */
+@media (max-width: 1023px) {
   body.admin-shell > aside {
-    display: none;
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
     z-index: 50;
     width: 18rem !important;
+    flex: 0 0 18rem !important;
     max-width: 85vw;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    margin-left: 0 !important;
+    transform: translateX(-105%);
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1), visibility 240ms;
   }
   body.admin-shell.sidebar-open > aside {
-    display: flex !important;
+    transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
-  body.admin-shell.sidebar-collapsed > aside {
-    margin-left: 0;
+  body.admin-shell.sidebar-open #adminSbBackdrop {
+    display: block !important;
   }
-  body.admin-shell header { height: 4.75rem; min-height: 4.75rem; }
-  body.admin-shell main { padding-top: 1.25rem; padding-bottom: 1.25rem; }
-  body.admin-shell .welcome-cards { grid-template-columns: 1fr; max-width: 24rem; gap: 1rem; }
-  body.admin-shell .welcome-art { height: 10.5rem; }
-  body.admin-shell .catalog-preview { margin-top: 2rem; }
+  body.admin-shell header,
+  body.admin-shell main {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
 }
+
 @media (min-width: 641px) and (max-width: 900px) {
   body.admin-shell .welcome-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
   body.admin-shell .welcome-card:last-child { grid-column: 1 / -1; max-width: calc(50% - .75rem); justify-self: center; }
+}
+
+/* Mobile (<= 640px): Tighter padding & comfortable header height */
+@media (max-width: 640px) {
+  body.admin-shell header {
+    height: 4.25rem;
+    min-height: 4.25rem;
+    max-height: 4.25rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  body.admin-shell > aside > a:first-child,
+  body.admin-shell > aside > div:first-child {
+    height: 4.25rem;
+    min-height: 4.25rem;
+    max-height: 4.25rem;
+  }
+  body.admin-shell main {
+    padding: 1rem;
+  }
+  body.admin-shell .welcome-cards { grid-template-columns: 1fr; max-width: 24rem; gap: 1rem; }
+  body.admin-shell .welcome-art { height: 10.5rem; }
+  body.admin-shell .catalog-preview { margin-top: 2rem; }
 }

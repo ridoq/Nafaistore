@@ -94,15 +94,31 @@ if (!$relatedOrder && in_array($computedStatus, ['dipesan', 'terjual'], true)) {
     }
 }
 
-$angleImages = $targetProduct['angleImages'] ?? [];
+$defaultAngleLabels = [
+    'Tampak Depan (Layar)',
+    'Tampak Belakang',
+    'Sisi Bezel & Frame',
+    'Port Lightning / USB-C',
+    'Indikator Battery Health'
+];
+$rawAngleImages = $targetProduct['angleImages'] ?? [];
+$angleImages = [];
+if (!empty($rawAngleImages)) {
+    foreach (array_values($rawAngleImages) as $idx => $item) {
+        if (is_array($item) && !empty($item['url'])) {
+            $angleImages[] = $item;
+        } elseif (is_string($item) && trim($item) !== '') {
+            $angleImages[] = [
+                'label' => $defaultAngleLabels[$idx] ?? ('Foto ' . ($idx + 1)),
+                'url' => trim($item)
+            ];
+        }
+    }
+}
 if (empty($angleImages)) {
-    $angleImages = [
-        ['label' => 'Tampak Depan (Layar)', 'url' => $targetProduct['img']],
-        ['label' => 'Tampak Belakang', 'url' => $targetProduct['img']],
-        ['label' => 'Sisi Bezel & Frame', 'url' => $targetProduct['img']],
-        ['label' => 'Port Lightning / USB-C', 'url' => $targetProduct['img']],
-        ['label' => 'Indikator Battery Health', 'url' => $targetProduct['img']]
-    ];
+    foreach ($defaultAngleLabels as $lbl) {
+        $angleImages[] = ['label' => $lbl, 'url' => $targetProduct['img']];
+    }
 }
 ?>
 <!doctype html>
@@ -202,11 +218,11 @@ if (empty($angleImages)) {
                         <div class="border-t border-silver-200 pt-5">
                             <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-4">Informasi Unit</h3>
                             <dl class="divide-y divide-silver-200 text-sm">
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Status Ketersediaan</dt>
-                                    <dd class="col-span-2">
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Status Ketersediaan</dt>
+                                    <dd class="sm:col-span-2">
                                         <?php if (!empty($relatedOrder)): ?>
-                                            <a href="<?= base_url('views/admin/pesanan/detail.php?code=' . rawurlencode($relatedOrder['code'])) ?>" class="inline-flex items-center gap-1.5 font-semibold <?= $statusColorClass ?> underline underline-offset-4 hover:text-ink transition" title="Lihat Detail Pesanan">
+                                            <a href="<?= base_url('views/admin/pesanan/detail.php?code=' . rawurlencode($relatedOrder['code'])) ?>" class="inline-flex items-center gap-1.5 font-semibold <?= $statusColorClass ?> underline underline-offset-4 hover:text-ink transition break-all" title="Lihat Detail Pesanan">
                                                 <?= htmlspecialchars($statusLabel) ?> · #<?= htmlspecialchars($relatedOrder['code']) ?> ↗
                                             </a>
                                         <?php else: ?>
@@ -214,43 +230,43 @@ if (empty($angleImages)) {
                                         <?php endif; ?>
                                     </dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Tampilan Katalog</dt>
-                                    <dd class="col-span-2 font-semibold <?= $isDisplayed ? 'text-emerald-700' : 'text-neutral-500' ?>">
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Tampilan Katalog</dt>
+                                    <dd class="sm:col-span-2 font-semibold <?= $isDisplayed ? 'text-emerald-700' : 'text-neutral-500' ?>">
                                         <?= $isDisplayed ? 'Tampil di Katalog Publik' : 'Disembunyikan (Hide Display)' ?>
                                     </dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Nama Model</dt>
-                                    <dd class="col-span-2 font-semibold text-ink"><?= htmlspecialchars($targetProduct['name']) ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Nama Model</dt>
+                                    <dd class="sm:col-span-2 font-semibold text-ink"><?= htmlspecialchars($targetProduct['name']) ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Kategori</dt>
-                                    <dd class="col-span-2 text-ink"><?= htmlspecialchars($targetProduct['cat'] ?? 'iPhone') ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Kategori</dt>
+                                    <dd class="sm:col-span-2 text-ink"><?= htmlspecialchars($targetProduct['cat'] ?? 'iPhone') ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Kapasitas</dt>
-                                    <dd class="col-span-2 text-ink"><?= htmlspecialchars($storage ?: '—') ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Kapasitas</dt>
+                                    <dd class="sm:col-span-2 text-ink"><?= htmlspecialchars($storage ?: '—') ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Warna</dt>
-                                    <dd class="col-span-2 text-ink"><?= htmlspecialchars($color_name ?: '—') ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Warna</dt>
+                                    <dd class="sm:col-span-2 text-ink"><?= htmlspecialchars($color_name ?: '—') ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Kondisi Fisik</dt>
-                                    <dd class="col-span-2 font-semibold text-ink"><?= htmlspecialchars($kondisi) ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Kondisi Fisik</dt>
+                                    <dd class="sm:col-span-2 font-semibold text-ink"><?= htmlspecialchars($kondisi) ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Battery Health</dt>
-                                    <dd class="col-span-2 font-semibold text-ink"><?= htmlspecialchars($bh) ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Battery Health</dt>
+                                    <dd class="sm:col-span-2 font-semibold text-ink"><?= htmlspecialchars($bh) ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Kelengkapan</dt>
-                                    <dd class="col-span-2 text-ink"><?= htmlspecialchars($kelengkapan) ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Kelengkapan</dt>
+                                    <dd class="sm:col-span-2 text-ink"><?= htmlspecialchars($kelengkapan) ?></dd>
                                 </div>
-                                <div class="grid grid-cols-3 py-3">
-                                    <dt class="text-neutral-500">Garansi</dt>
-                                    <dd class="col-span-2 text-ink"><?= htmlspecialchars($garansi) ?></dd>
+                                <div class="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-4 py-3">
+                                    <dt class="text-xs sm:text-sm text-neutral-500">Garansi</dt>
+                                    <dd class="sm:col-span-2 text-ink"><?= htmlspecialchars($garansi) ?></dd>
                                 </div>
                             </dl>
                         </div>
@@ -261,15 +277,15 @@ if (empty($angleImages)) {
                         </div>
 
                         <!-- Aksi Produk Second: Detail Pesanan (Kiri), Hide/Show, Edit & Hapus (Kanan) -->
-                        <div class="border-t border-silver-200 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div>
+                        <div class="border-t border-silver-200 pt-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
+                            <div class="w-full sm:w-auto">
                                 <?php if (!empty($relatedOrder) && !$isSold): ?>
-                                <a href="<?= base_url('views/admin/pesanan/detail.php?code=' . rawurlencode($relatedOrder['code'])) ?>" class="inline-flex items-center justify-center gap-1.5 rounded-full border border-ink bg-white px-5 py-2.5 text-xs font-semibold text-ink transition hover:bg-neutral-100 shadow-2xs">
+                                <a href="<?= base_url('views/admin/pesanan/detail.php?code=' . rawurlencode($relatedOrder['code'])) ?>" class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-full border border-ink bg-white px-5 py-2.5 text-xs font-semibold text-ink transition hover:bg-neutral-100 shadow-2xs">
                                     Detail Pesanan (<?= htmlspecialchars($relatedOrder['code']) ?>) →
                                 </a>
                                 <?php endif; ?>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+                            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
                                 <?php if ($isSold): ?>
                                     <form id="formDeleteSecond" method="post" action="<?= base_url('controllers/ProductController.php?action=hapus') ?>" class="inline">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($targetProduct['id']) ?>" />

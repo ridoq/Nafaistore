@@ -123,9 +123,9 @@ $isDraft = ($post['status'] ?? '') === 'draft';
                             </div>
                         </div>
 
-                        <div class="mt-2 text-xs text-neutral-400 flex items-center gap-1.5">
-                            <span>Atau ganti dengan URL gambar:</span>
-                            <input type="url" name="cover_image_url" placeholder="https://images.unsplash.com/..." class="flex-1 rounded-xl border border-silver-200 px-3 py-1.5 text-xs outline-none focus:border-ink" />
+                        <div class="mt-2 text-xs text-neutral-400 flex flex-col sm:flex-row sm:items-center gap-1.5">
+                            <span class="shrink-0">Atau ganti dengan URL gambar:</span>
+                            <input type="url" name="cover_image_url" placeholder="https://images.unsplash.com/..." class="w-full sm:flex-1 rounded-xl border border-silver-200 px-3 py-1.5 text-xs outline-none focus:border-ink" />
                         </div>
                     </div>
 

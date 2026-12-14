@@ -60,10 +60,7 @@ $page_title = 'Masuk — NAFA iSTORE';
                 <input type="text" id="email" name="email" required placeholder="admin@nafaistore.com" class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-silver-100 px-4 py-3 text-sm outline-none transition focus:border-ink focus:bg-white" />
             </div>
             <div>
-                <div class="flex items-center justify-between">
-                    <label for="password" class="text-xs font-semibold text-neutral-600">Password <span class="text-red-500">*</span></label>
-                    <a href="#" class="text-[11px] text-neutral-400 hover:text-ink">Lupa password?</a>
-                </div>
+                <label for="password" class="text-xs font-semibold text-neutral-600">Password <span class="text-red-500">*</span></label>
                 <input type="password" id="password" name="password" required placeholder="••••••••" class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-silver-100 px-4 py-3 text-sm outline-none transition focus:border-ink focus:bg-white" />
             </div>
 

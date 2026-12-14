@@ -42,6 +42,7 @@ CREATE TABLE users (
     no_whatsapp VARCHAR(30) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'admin', -- 'super_admin', 'admin'
+    must_change_password BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -57,6 +58,12 @@ CREATE TABLE store_profiles (
     email_toko VARCHAR(100) NOT NULL DEFAULT 'halo@nafaistore.id',
     alamat VARCHAR(255) NOT NULL DEFAULT 'Jl. Teknologi No. 88, Lowokwaru, Kota Malang, Jawa Timur',
     jam_operasional VARCHAR(100) NOT NULL DEFAULT 'Setiap Hari: 09:00 – 21:00 WIB',
+    hours_weekday VARCHAR(100) NULL DEFAULT '09.00–21.00',
+    hours_weekend VARCHAR(100) NULL DEFAULT '09.00–21.00',
+    hours_holiday VARCHAR(100) NULL DEFAULT '10.00–18.00',
+    maps_url TEXT NULL,
+    maps_embed TEXT NULL,
+    updated_by VARCHAR(100) NULL DEFAULT 'Super Admin',
     instagram VARCHAR(100) NULL DEFAULT '@nafaistore.malang',
     tokopedia_url VARCHAR(255) NULL DEFAULT 'https://www.tokopedia.com/nafaistore',
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

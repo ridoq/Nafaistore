@@ -68,13 +68,14 @@ $spec_water_resistance = $specs['Ketahanan Air & Debu'] ?? ($specs['Ketahanan'] 
     <div class="flex flex-1 flex-col overflow-hidden w-full">
         <?php require_once APP_ROOT . '/views/includes/topbar-admin.php'; ?>
 
-        <main class="admin-content-container w-full flex-1 space-y-5 overflow-y-auto p-5 sm:p-8">
-            <div class="flex flex-wrap items-end justify-between gap-4">
+        <main class="flex-1 overflow-y-auto p-5 sm:p-8 w-full">
+            <div class="admin-content-container w-full space-y-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h2 class="text-2xl font-semibold tracking-tight">Edit Model Produk Baru</h2>
                     <p class="mt-1 text-sm text-neutral-500">Perbarui identitas model, kapasitas, warna, dan spesifikasi teknisnya.</p>
                 </div>
-                <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="rounded-full border border-silver-200 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">← Kembali ke Produk Baru</a>
+                <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="self-start sm:self-auto rounded-full border border-silver-200 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">← Kembali ke Produk Baru</a>
             </div>
 
             <form action="<?= base_url('controllers/ProductController.php?action=update_baru&id=' . urlencode($targetProduct['id'])) ?>" method="POST" enctype="multipart/form-data" class="space-y-5">
@@ -261,11 +262,12 @@ $spec_water_resistance = $specs['Ketahanan Air & Debu'] ?? ($specs['Ketahanan'] 
                     </label>
                 </section>
 
-                <div class="flex flex-wrap justify-end gap-3 pb-6">
-                    <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="rounded-full border border-silver-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-600 hover:border-ink hover:text-ink">Batal</a>
-                    <button type="submit" class="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 cursor-pointer">Simpan Perubahan</button>
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pb-6">
+                    <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="inline-flex justify-center rounded-full border border-silver-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-600 hover:border-ink hover:text-ink">Batal</a>
+                    <button type="submit" class="inline-flex justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 cursor-pointer">Simpan Perubahan</button>
                 </div>
             </form>
+            </div>
         </main>
     </div>
 

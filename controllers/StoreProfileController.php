@@ -68,7 +68,7 @@ class StoreProfileController {
             'instagram' => $instagram,
             'tokopedia' => $tokopedia,
             'updated_at' => date('Y-m-d H:i:s'),
-            'updated_by' => $_SESSION['user_name'] ?? 'Super Admin'
+            'updated_by' => $_SESSION['user_nama'] ?? $_SESSION['user_name'] ?? 'Super Admin'
         ];
 
         $saved = save_store_profile($data);

@@ -10,17 +10,22 @@ $sidebar_order_stats = get_order_stats();
 ?>
 <!-- Admin Sidebar -->
 <aside id="adminSidebar" class="sticky top-0 flex h-screen max-h-screen w-80 shrink-0 flex-col border-r border-silver-200 bg-white transition-all duration-300">
-    <!-- Brand -->
-    <a href="<?= base_url('views/admin/index.php') ?>" class="flex h-[76px] shrink-0 items-center gap-3 border-b border-silver-200 px-6">
-        <svg width="24" height="28" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-                fill="#0A0A0A"
-                d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-            />
-            <text x="11" y="15" text-anchor="middle" font-size="6" font-weight="800" fill="#F6F1E7" font-family="Inter, sans-serif">NF</text>
-        </svg>
-        <span class="text-base font-bold tracking-wide text-ink">NAFA <span class="italic">i</span>STORE</span>
-    </a>
+    <!-- Brand & Tombol Tutup Drawer Mobile -->
+    <div class="flex h-[76px] shrink-0 items-center justify-between border-b border-silver-200 px-5 sm:px-6">
+        <a href="<?= base_url('views/admin/index.php') ?>" class="flex items-center gap-3 min-w-0">
+            <svg class="shrink-0" width="24" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    fill="#0A0A0A"
+                    d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+                />
+                <text x="11" y="15" text-anchor="middle" font-size="6" font-weight="800" fill="#F6F1E7" font-family="Inter, sans-serif">NF</text>
+            </svg>
+            <span class="truncate text-base font-bold tracking-wide text-ink">NAFA <span class="italic">i</span>STORE</span>
+        </a>
+        <button type="button" id="btnCloseSidebarMobile" class="lg:hidden grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-silver-200 text-neutral-500 transition hover:border-ink hover:bg-silver-100 hover:text-ink cursor-pointer" aria-label="Tutup Menu Navigasi" title="Tutup Menu">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
 
     <!-- Nav List -->
     <nav class="flex-1 space-y-1 overflow-y-auto p-4 text-sm font-medium">

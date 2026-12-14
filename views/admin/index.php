@@ -217,22 +217,22 @@ $total_blogs = $blog_counts['all'] ?? 5;
                 </div>
 
             <?php $hasWaitingOrders = ($order_stats['menunggu'] > 0); ?>
-            <section class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="rounded-2xl border <?= $hasWaitingOrders ? 'border-[#C5B595] bg-cream shadow-sm' : 'border-silver-200 bg-white shadow-2xs' ?> p-5 transition">
-                    <p class="text-xs font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Produk Dipesan</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $order_stats['menunggu'] ?> <span class="text-sm <?= $hasWaitingOrders ? 'font-medium text-neutral-600' : 'font-normal text-neutral-400' ?>">pesanan</span></p>
+            <section class="mb-8 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+                <div class="rounded-2xl border <?= $hasWaitingOrders ? 'border-[#C5B595] bg-cream shadow-sm' : 'border-silver-200 bg-white shadow-2xs' ?> p-4 sm:p-5 transition">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider <?= $hasWaitingOrders ? 'text-neutral-700' : 'text-neutral-400' ?>">Produk Dipesan</p>
+                    <p class="mt-2 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink"><?= $order_stats['menunggu'] ?> <span class="text-xs sm:text-sm <?= $hasWaitingOrders ? 'font-medium text-neutral-600' : 'font-normal text-neutral-400' ?>">pesanan</span></p>
                 </div>
-                <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Pesanan</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $order_stats['total'] ?> <span class="text-sm font-normal text-neutral-400">pesanan</span></p>
+                <div class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-2xs">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Pesanan</p>
+                    <p class="mt-2 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink"><?= $order_stats['total'] ?> <span class="text-xs sm:text-sm font-normal text-neutral-400">pesanan</span></p>
                 </div>
-                <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Produk</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $total_products ?> <span class="text-sm font-normal text-neutral-400">model</span></p>
+                <div class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-2xs">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Produk</p>
+                    <p class="mt-2 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink"><?= $total_products ?> <span class="text-xs sm:text-sm font-normal text-neutral-400">model</span></p>
                 </div>
-                <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Konten Blog</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-ink"><?= $total_blogs ?> <span class="text-sm font-normal text-neutral-400">artikel</span></p>
+                <div class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-2xs">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Konten Blog</p>
+                    <p class="mt-2 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-ink"><?= $total_blogs ?> <span class="text-xs sm:text-sm font-normal text-neutral-400">artikel</span></p>
                 </div>
             </section>
 
@@ -286,25 +286,25 @@ $total_blogs = $blog_counts['all'] ?? 5;
                 <!-- Kolom Kiri: Pesanan Menunggu (Diurutkan dari yang terlama) -->
                 <section class="flex flex-col justify-between rounded-2xl border border-silver-200 bg-white p-5 shadow-sm sm:p-6">
                     <div>
-                        <div class="flex items-end justify-between border-b border-silver-200 pb-5">
+                        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-silver-200 pb-5">
                             <div>
                                 <h2 class="text-lg font-semibold tracking-tight text-ink">Pesanan Menunggu</h2>
                                 <p class="mt-1 text-xs text-neutral-500">Urutan pesanan menunggu pickup terlama</p>
                             </div>
-                            <a href="<?= base_url('views/admin/pesanan/index.php?status=menunggu') ?>" class="text-xs font-semibold text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-ink">Lihat semua pesanan →</a>
+                            <a href="<?= base_url('views/admin/pesanan/index.php?status=menunggu') ?>" class="shrink-0 text-xs font-semibold text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-ink">Lihat semua pesanan →</a>
                         </div>
                         <div class="max-h-[310px] overflow-y-auto nafa-scroll pr-1.5 divide-y divide-silver-200">
                             <?php if (empty($waiting_orders)): ?>
                             <p class="py-12 text-center text-xs text-neutral-400">Tidak ada pesanan dengan status menunggu.</p>
                             <?php else: ?>
                             <?php foreach ($waiting_orders as $ord): ?>
-                            <div class="flex items-center justify-between gap-4 py-3.5">
+                            <div class="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                                 <div class="min-w-0 flex-1">
                                     <p class="font-semibold text-ink text-sm"><?= htmlspecialchars($ord['code']) ?></p>
                                     <p class="mt-0.5 text-xs text-neutral-500 truncate"><?= htmlspecialchars($ord['product_name']) ?><?= !empty($ord['storage']) ? ' (' . htmlspecialchars($ord['storage']) . ')' : '' ?></p>
                                 </div>
-                                <div class="flex items-center gap-4 shrink-0">
-                                    <div class="text-right">
+                                <div class="flex items-center justify-between gap-3 sm:justify-end sm:gap-4 shrink-0">
+                                    <div class="sm:text-right">
                                         <p class="text-xs font-medium text-ink whitespace-nowrap"><?= format_date_indonesia($ord['pickup_date'], true, true) ?></p>
                                         <p class="mt-0.5 text-[11px] text-neutral-400 whitespace-nowrap"><?= htmlspecialchars($ord['pickup_time']) ?></p>
                                     </div>
@@ -322,12 +322,12 @@ $total_blogs = $blog_counts['all'] ?? 5;
                 <!-- Kolom Kanan: Stok Produk Baru Menipis (< 5 unit) -->
                 <section class="flex flex-col justify-between rounded-2xl border border-silver-200 bg-white p-5 shadow-sm sm:p-6">
                     <div>
-                        <div class="flex items-end justify-between border-b border-silver-200 pb-5">
+                        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-silver-200 pb-5">
                             <div>
                                 <h2 class="text-lg font-semibold tracking-tight text-ink">Stok Produk Baru Menipis</h2>
                                 <p class="mt-1 text-xs text-neutral-500">Daftar varian unit baru butuh restock</p>
                             </div>
-                            <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="text-xs font-semibold text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-ink">Kelola produk baru →</a>
+                            <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="shrink-0 text-xs font-semibold text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-ink">Kelola produk baru →</a>
                         </div>
 
                         <div id="lowStockList" class="max-h-[310px] overflow-y-auto nafa-scroll pr-1.5 divide-y divide-silver-200"></div>
@@ -395,7 +395,7 @@ $total_blogs = $blog_counts['all'] ?? 5;
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-4 shrink-0 text-right">
+                    <div class="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-4 shrink-0 text-right pl-[62px] sm:pl-0">
                         <span class="text-xs ${isZero ? 'font-semibold text-red-600' : 'font-medium text-neutral-600'}">
                             Sisa ${item.stock} unit
                         </span>

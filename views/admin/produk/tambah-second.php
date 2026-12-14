@@ -50,7 +50,7 @@ $admin_page = 'produk_second';
                         <input type="text" name="name" required placeholder="Contoh: iPhone 14 Plus 128GB Blue" class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-ink" />
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label class="text-xs font-semibold text-neutral-700">Kategori <span class="text-red-500">*</span></label>
                             <select name="cat" required class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-ink">
@@ -59,14 +59,6 @@ $admin_page = 'produk_second';
                                 <option value="Plus Model">Plus Model</option>
                                 <option value="Standard / Base Model">Standard / Base Model</option>
                                 <option value="SE Series">SE Series</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-neutral-700">Status Ketersediaan <span class="text-red-500">*</span></label>
-                            <select name="status" required class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-ink">
-                                <option value="tersedia" selected>Tersedia di Gerai</option>
-                                <option value="dipesan">Dipesan (Transaksi Menunggu)</option>
-                                <option value="terjual">Terjual</option>
                             </select>
                         </div>
                         <div>
@@ -240,11 +232,11 @@ $admin_page = 'produk_second';
                         <textarea name="desc" rows="4" placeholder="Riwayat pemakaian, garansi toko 14 hari, kondisi fungsional (Face ID, TrueTone, Speaker)..." class="mt-1.5 w-full resize-none rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-ink"></textarea>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-silver-100">
-                        <a href="<?= base_url('views/admin/produk/second.php') ?>" class="rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">
+                    <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 border-t border-silver-100">
+                        <a href="<?= base_url('views/admin/produk/second.php') ?>" class="inline-flex justify-center rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">
                             Batal
                         </a>
-                        <button type="submit" class="rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">
+                        <button type="submit" class="inline-flex justify-center rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">
                             Simpan Unit Second
                         </button>
                     </div>
@@ -256,6 +248,5 @@ $admin_page = 'produk_second';
     <!-- Script Custom Select Modern Dropdown & File Upload -->
     <script src="<?= asset('js/components/custom-select.js') ?>?v=<?= time() ?>"></script>
     <script src="<?= asset('js/components/file-upload.js') ?>?v=<?= time() ?>"></script>
-    <script src="<?= asset('js/components/custom-select.js') ?>?v=<?= time() ?>"></script>
 </body>
 </html>

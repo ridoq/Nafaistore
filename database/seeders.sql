@@ -23,11 +23,11 @@ ON CONFLICT (id) DO UPDATE SET nama_kategori = EXCLUDED.nama_kategori, deskripsi
 -- ---------------------------------------------------------------------
 -- 2. TABEL: users (Super Admin & Admin Staf Gerai)
 -- ---------------------------------------------------------------------
-INSERT INTO users (id, nama_lengkap, email, no_whatsapp, password_hash, role) VALUES
-    (1, 'Super Admin NAFA iSTORE', 'superadmin@nafaistore.com', '081234567899', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'super_admin'),
-    (2, 'Admin NAFA iSTORE', 'admin@nafaistore.com', '081234567890', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'admin'),
-    (3, 'Taufiqi Ridho Maulana', 'ridho@student.polinema.ac.id', '085700001122', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'admin')
-ON CONFLICT (id) DO UPDATE SET nama_lengkap = EXCLUDED.nama_lengkap, email = EXCLUDED.email, no_whatsapp = EXCLUDED.no_whatsapp, role = EXCLUDED.role;
+INSERT INTO users (id, nama_lengkap, email, no_whatsapp, password_hash, role, must_change_password) VALUES
+    (1, 'Super Admin NAFA iSTORE', 'superadmin@nafaistore.com', '081234567899', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'super_admin', FALSE),
+    (2, 'Admin NAFA iSTORE', 'admin@nafaistore.com', '081234567890', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'admin', FALSE),
+    (3, 'Taufiqi Ridho Maulana', 'ridho@student.polinema.ac.id', '085700001122', '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC', 'admin', FALSE)
+ON CONFLICT (id) DO UPDATE SET nama_lengkap = EXCLUDED.nama_lengkap, email = EXCLUDED.email, no_whatsapp = EXCLUDED.no_whatsapp, role = EXCLUDED.role, must_change_password = EXCLUDED.must_change_password;
 
 -- ---------------------------------------------------------------------
 -- 3. TABEL: store_profiles (Profil Resmi Gerai Toko — 1:1 Super Admin)

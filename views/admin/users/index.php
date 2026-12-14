@@ -37,6 +37,9 @@ $admins = $is_super_admin ? get_admin_users() : [];
 
 $total_customers = count($customers);
 $total_admins = count($admins);
+
+$temp_password_flash = ($is_super_admin && !empty($_SESSION['temp_password_flash'])) ? $_SESSION['temp_password_flash'] : null;
+unset($_SESSION['temp_password_flash']);
 ?>
 <!doctype html>
 <html lang="id">
@@ -98,15 +101,15 @@ $total_admins = count($admins);
                 <?php endif; ?>
 
                 <!-- Stat Summary Cards -->
-                <div class="mb-6 grid grid-cols-1 gap-4 <?= $is_super_admin ? 'sm:grid-cols-2' : '' ?>">
-                    <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Customer</p>
-                        <p class="mt-3 text-2xl font-bold text-ink"><?= $total_customers ?> <span class="text-xs font-normal text-neutral-500">orang</span></p>
+                <div class="mb-6 grid <?= $is_super_admin ? 'grid-cols-2 gap-3 sm:gap-4' : 'grid-cols-1 gap-4' ?>">
+                    <div class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Customer</p>
+                        <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-bold text-ink"><?= $total_customers ?> <span class="text-xs font-normal text-neutral-500">orang</span></p>
                     </div>
                     <?php if ($is_super_admin): ?>
-                    <div class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Admin Toko</p>
-                        <p class="mt-3 text-2xl font-bold text-neutral-700"><?= $total_admins ?> <span class="text-xs font-normal text-neutral-500">akun</span></p>
+                    <div class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Admin Toko</p>
+                        <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-bold text-neutral-700"><?= $total_admins ?> <span class="text-xs font-normal text-neutral-500">akun</span></p>
                     </div>
                     <?php endif; ?>
                 </div>
@@ -136,9 +139,9 @@ $total_admins = count($admins);
                     <?php endif; ?>
 
                     <!-- Kanan: Kontrol Customer (Search Input + Dropdown Status) -->
-                    <div id="customerControlsWrap" class="<?= ($active_tab === 'customer' || !$is_super_admin) ? 'flex' : 'hidden' ?> flex-wrap items-center gap-2.5">
+                    <div id="customerControlsWrap" class="<?= ($active_tab === 'customer' || !$is_super_admin) ? 'flex' : 'hidden' ?> w-full sm:w-auto flex-wrap items-center gap-2.5">
                         <!-- Search Input Customer di sebelah kiri filter status -->
-                        <div class="relative w-48 sm:w-60">
+                        <div class="relative flex-1 min-w-[160px] sm:flex-initial sm:w-60">
                             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="11" cy="11" r="8" />
                                 <path d="m21 21-4.3-4.3" />
@@ -209,8 +212,8 @@ $total_admins = count($admins);
 
                     <?php if ($is_super_admin): ?>
                     <!-- Kanan: Kontrol Admin (Search Admin Sejajar dengan Switch) -->
-                    <div id="adminControlsWrap" class="<?= $active_tab === 'admin' ? 'flex' : 'hidden' ?> items-center gap-2.5">
-                        <div class="relative w-48 sm:w-64">
+                    <div id="adminControlsWrap" class="<?= $active_tab === 'admin' ? 'flex' : 'hidden' ?> w-full sm:w-auto items-center gap-2.5">
+                        <div class="relative w-full sm:w-64">
                             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="11" cy="11" r="8" />
                                 <path d="m21 21-4.3-4.3" />
@@ -228,9 +231,9 @@ $total_admins = count($admins);
                 </div>
 
                 <!-- ══════════ TAB 1: CUSTOMER TABLE ══════════ -->
-                <div id="customerTableWrap" class="<?= $active_tab === 'customer' ? '' : 'hidden' ?> rounded-3xl border border-silver-200 bg-white p-6 shadow-sm">
+                <div id="customerTableWrap" class="<?= $active_tab === 'customer' ? '' : 'hidden' ?> rounded-3xl border border-silver-200 bg-white p-4 sm:p-6 shadow-sm">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
+                        <table class="w-full min-w-[660px] text-left text-sm">
                             <thead class="border-b border-silver-200 text-xs uppercase tracking-wider text-neutral-400">
                                 <tr>
                                     <th class="pb-3 font-semibold">Nama Lengkap</th>
@@ -313,9 +316,9 @@ $total_admins = count($admins);
 
                 <?php if ($is_super_admin): ?>
                 <!-- ══════════ TAB 2: ADMIN TABLE (Tanpa Kolom Hak Akses & Tanpa Super Admin) ══════════ -->
-                <div id="adminTableWrap" class="<?= $active_tab === 'admin' ? '' : 'hidden' ?> rounded-3xl border border-silver-200 bg-white p-6 shadow-sm">
+                <div id="adminTableWrap" class="<?= $active_tab === 'admin' ? '' : 'hidden' ?> rounded-3xl border border-silver-200 bg-white p-4 sm:p-6 shadow-sm">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
+                        <table class="w-full min-w-[660px] text-left text-sm">
                             <thead class="border-b border-silver-200 text-xs uppercase tracking-wider text-neutral-400">
                                 <tr>
                                     <th class="pb-3 font-semibold">Nama Lengkap</th>
@@ -340,6 +343,9 @@ $total_admins = count($admins);
                                             <?php if ($is_self): ?>
                                                 <span class="ml-1.5 text-xs font-normal text-neutral-400">(Anda)</span>
                                             <?php endif; ?>
+                                            <?php if (!empty($u['must_change_password'])): ?>
+                                                <span class="ml-1.5 text-xs font-normal text-amber-700">· Wajib ganti sandi</span>
+                                            <?php endif; ?>
                                         </td>
                                         <td class="py-4 text-xs text-neutral-500">
                                             <?= htmlspecialchars($u['email']) ?>
@@ -350,11 +356,11 @@ $total_admins = count($admins);
                                         <td class="py-4 text-xs text-neutral-400">
                                             <?= htmlspecialchars(substr($u['created_at'] ?? '-', 0, 10)) ?>
                                         </td>
-                                        <td class="py-4 text-right space-x-2">
-                                            <a href="<?= base_url('views/admin/users/edit.php?id=' . $u['id']) ?>" class="inline-flex items-center rounded-full border border-silver-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-ink hover:text-ink shadow-2xs">
-                                                Edit
-                                            </a>
+                                        <td class="py-4 text-right whitespace-nowrap space-x-2">
                                             <?php if (!$is_self): ?>
+                                                <a href="<?= base_url('controllers/UserController.php?action=reset_password&id=' . $u['id']) ?>" data-reset-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-reset-admin-pw inline-flex items-center rounded-full border border-silver-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-ink hover:text-ink shadow-2xs">
+                                                    Reset Password
+                                                </a>
                                                 <a href="<?= base_url('controllers/UserController.php?action=delete&id=' . $u['id']) ?>" data-delete-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-delete-admin-action inline-flex items-center rounded-full border border-red-200 bg-red-50/50 px-3.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition">
                                                     Hapus
                                                 </a>
@@ -646,14 +652,21 @@ $total_admins = count($admins);
             pendingUrl = targetUrl;
             const isBlacklist = (actionType === 'blacklist');
             const isDeleteAdmin = (actionType === 'delete_admin');
+            const isResetAdminPw = (actionType === 'reset_admin_pw');
 
             if (iconWrap) {
-                iconWrap.className = (isBlacklist || isDeleteAdmin)
-                    ? 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600'
-                    : 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600';
+                if (isResetAdminPw) {
+                    iconWrap.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cream text-ink';
+                } else {
+                    iconWrap.className = (isBlacklist || isDeleteAdmin)
+                        ? 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600'
+                        : 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600';
+                }
             }
             if (iconSvg) {
-                if (isDeleteAdmin) {
+                if (isResetAdminPw) {
+                    iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>';
+                } else if (isDeleteAdmin) {
                     iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/>';
                 } else if (isBlacklist) {
                     iconSvg.innerHTML = '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="m6.5 6.5 11 11"/>';
@@ -662,14 +675,18 @@ $total_admins = count($admins);
                 }
             }
             if (titleEl) {
-                if (isDeleteAdmin) {
+                if (isResetAdminPw) {
+                    titleEl.textContent = 'Reset Password Admin Ini?';
+                } else if (isDeleteAdmin) {
                     titleEl.textContent = 'Hapus Akun Admin?';
                 } else {
                     titleEl.textContent = isBlacklist ? 'Masukkan ke Blacklist?' : 'Hapus dari Blacklist?';
                 }
             }
             if (descEl) {
-                if (isDeleteAdmin) {
+                if (isResetAdminPw) {
+                    descEl.textContent = `Password akun "${customerName}" akan di-reset ke password sementara acak baru (8 karakter) dan staf wajib mengganti password saat login berikutnya.`;
+                } else if (isDeleteAdmin) {
                     descEl.textContent = `Akun admin "${customerName}" akan dihapus permanen dan tidak lagi memiliki akses ke panel admin.`;
                 } else {
                     descEl.textContent = isBlacklist
@@ -681,7 +698,9 @@ $total_admins = count($admins);
                 btnOk.className = (isBlacklist || isDeleteAdmin)
                     ? 'inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50 active:scale-95 cursor-pointer'
                     : 'inline-flex items-center justify-center rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:opacity-50 active:scale-95 cursor-pointer';
-                if (isDeleteAdmin) {
+                if (isResetAdminPw) {
+                    btnOk.textContent = 'Ya, Reset Password';
+                } else if (isDeleteAdmin) {
                     btnOk.textContent = 'Ya, Hapus';
                 } else {
                     btnOk.textContent = isBlacklist ? 'Ya, Blacklist' : 'Ya, Hapus';
@@ -700,6 +719,14 @@ $total_admins = count($admins);
                 const actionType = btn.getAttribute('data-blacklist-action') || 'blacklist';
                 const customerName = btn.getAttribute('data-customer-name') || 'Pelanggan';
                 openBlacklistModal(actionType, customerName, btn.href);
+            });
+        });
+
+        document.querySelectorAll('.btn-reset-admin-pw').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const adminName = btn.getAttribute('data-reset-admin-name') || 'Admin';
+                openBlacklistModal('reset_admin_pw', adminName, btn.href);
             });
         });
 
@@ -729,5 +756,94 @@ $total_admins = count($admins);
         });
     })();
     </script>
+
+    <?php if (!empty($temp_password_flash)): ?>
+    <!-- Modal Satu Kali (One-Time) Password Sementara Acak -->
+    <div id="modalTempPasswordResult" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="tempPwModalTitle">
+        <div class="fixed inset-0 bg-black/20 backdrop-blur-[2px]" style="background-color: rgba(0, 0, 0, 0.2); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);"></div>
+
+        <div class="relative z-10 w-full max-w-md rounded-3xl border border-silver-200 bg-white p-6 sm:p-7 shadow-2xl shadow-ink/10" onclick="event.stopPropagation()">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cream text-ink">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+            </div>
+            <h3 id="tempPwModalTitle" class="mt-4 text-center text-lg font-semibold tracking-tight text-ink">
+                <?= ($temp_password_flash['mode'] ?? '') === 'created' ? 'Akun Admin Berhasil Dibuat' : 'Password Sementara Baru' ?>
+            </h3>
+            <p class="mt-1.5 text-center text-xs text-neutral-500">
+                <?= htmlspecialchars($temp_password_flash['nama'] ?? 'Admin') ?> · <?= htmlspecialchars($temp_password_flash['email'] ?? '') ?>
+            </p>
+
+            <div class="mt-5 rounded-2xl border border-silver-200 bg-silver-100 p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Password Sementara (8 Karakter)</p>
+                <div class="mt-2 flex items-center justify-between gap-3">
+                    <code id="tempPasswordCode" class="font-mono text-xl font-bold tracking-widest text-ink select-all"><?= htmlspecialchars($temp_password_flash['temp_password'] ?? '') ?></code>
+                    <button type="button" id="btnCopyTempPw" class="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-95 cursor-pointer">
+                        Salin Password
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+                Salin password sementara ini sekarang. Demi keamanan, password ini <strong>hanya ditampilkan 1 kali</strong> dan staf wajib menggantinya segera saat login.
+            </div>
+
+            <div class="mt-6">
+                <button type="button" id="btnCloseTempPwModal" class="w-full rounded-full border border-silver-300 bg-white px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-ink hover:bg-neutral-50 cursor-pointer">
+                    Sudah Disalin, Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        const tempModal = document.getElementById('modalTempPasswordResult');
+        const btnCopy = document.getElementById('btnCopyTempPw');
+        const btnClose = document.getElementById('btnCloseTempPwModal');
+        const codeEl = document.getElementById('tempPasswordCode');
+
+        if (tempModal) {
+            document.body.style.overflow = 'hidden';
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta);
+                resolve();
+            });
+        }
+
+        if (btnCopy && codeEl) {
+            btnCopy.addEventListener('click', () => {
+                const pw = (codeEl.textContent || '').trim();
+                copyText(pw).then(() => {
+                    btnCopy.textContent = '✓ Tersalin';
+                    setTimeout(() => {
+                        btnCopy.textContent = 'Salin Password';
+                    }, 2200);
+                });
+            });
+        }
+
+        if (btnClose && tempModal) {
+            btnClose.addEventListener('click', () => {
+                tempModal.classList.add('hidden');
+                tempModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            });
+        }
+    })();
+    </script>
+    <?php endif; ?>
 </body>
 </html>

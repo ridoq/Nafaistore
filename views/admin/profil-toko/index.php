@@ -213,11 +213,11 @@ $profile = get_store_profile();
                     </div>
 
                     <!-- Bottom Action Buttons -->
-                    <div class="flex items-center justify-end gap-3 pt-4">
-                        <a href="<?= base_url('views/admin/index.php') ?>" class="rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 shadow-2xs transition hover:border-ink hover:text-ink cursor-pointer">
+                    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4">
+                        <a href="<?= base_url('views/admin/index.php') ?>" class="inline-flex justify-center rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 shadow-2xs transition hover:border-ink hover:text-ink cursor-pointer">
                             Kembali
                         </a>
-                        <button type="button" id="btnSaveStoreProfile" class="rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 cursor-pointer">
+                        <button type="button" id="btnSaveStoreProfile" class="inline-flex justify-center rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 cursor-pointer">
                             Simpan Perubahan Profil Toko
                         </button>
                     </div>

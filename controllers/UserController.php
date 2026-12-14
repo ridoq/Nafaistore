@@ -37,18 +37,16 @@ class UserController {
     }
 
     /**
-     * Tampilkan form edit pengguna
+     * Pengeditan data profil dilakukan mandiri oleh masing-masing staf
      */
     public function edit($id = null) {
         require_super_admin();
-        $id = (int)($id ?? $_GET['id'] ?? 0);
-        $page_title = 'Edit Pengguna — Admin NAFA iSTORE';
-        $admin_page = 'users';
-        require __DIR__ . '/../views/admin/users/edit.php';
+        header('Location: ' . base_url('views/admin/users/index.php?tab=admin'));
+        exit;
     }
 
     /**
-     * Memproses simpan pengguna baru
+     * Memproses simpan akun admin baru dengan password sementara acak 8 karakter
      */
     public function store() {
         require_super_admin();
@@ -60,12 +58,15 @@ class UserController {
         $nama = trim($_POST['nama'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $wa = trim($_POST['no_whatsapp'] ?? '');
-        $role = trim($_POST['role'] ?? 'admin');
-        $password = $_POST['password'] ?? '';
-        $password_confirm = $_POST['password_confirm'] ?? '';
+        $digitsWa = preg_replace('/\D/', '', $wa);
 
-        if (empty($nama) || empty($email) || empty($wa) || empty($password)) {
-            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Semua bidang wajib diisi.')));
+        if (empty($nama) || empty($email) || empty($wa)) {
+            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Nama lengkap, email, dan nomor WhatsApp wajib diisi.')));
+            exit;
+        }
+
+        if (mb_strlen($nama) < 3) {
+            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Nama lengkap minimal terdiri dari 3 karakter.')));
             exit;
         }
 
@@ -74,87 +75,65 @@ class UserController {
             exit;
         }
 
-        if (strlen($password) < 6) {
-            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Password minimal harus 6 karakter.')));
+        if (strlen($digitsWa) < 9 || strlen($digitsWa) > 15) {
+            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Nomor WhatsApp tidak valid (9–15 digit angka).')));
             exit;
         }
 
-        if ($password !== $password_confirm) {
-            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode('Konfirmasi password tidak cocok.')));
-            exit;
-        }
-
-        $res = create_user($nama, $email, $wa, $password, $role);
+        $res = create_user($nama, $email, $wa, null, 'admin', true);
         if ($res['success']) {
-            header('Location: ' . base_url('views/admin/users/index.php?msg=' . urlencode("Akun staf {$nama} berhasil ditambahkan!")));
+            $_SESSION['temp_password_flash'] = [
+                'mode' => 'created',
+                'nama' => $nama,
+                'email' => strtolower($email),
+                'temp_password' => $res['temp_password'] ?? ''
+            ];
+            header('Location: ' . base_url('views/admin/users/index.php?tab=admin&msg=' . urlencode("Akun admin {$nama} berhasil ditambahkan!")));
             exit;
         } else {
-            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode($res['error'] ?? 'Gagal menambahkan user.')));
+            header('Location: ' . base_url('views/admin/users/tambah.php?error=' . urlencode($res['error'] ?? 'Gagal menambahkan akun admin.')));
             exit;
         }
     }
 
     /**
-     * Memproses perbarui data user
+     * Pengeditan info admin oleh Super Admin dinonaktifkan (staf mengelola profil sendiri)
      */
     public function update($id = null) {
         require_super_admin();
-        $id = (int)($id ?? $_GET['id'] ?? 0);
+        header('Location: ' . base_url('views/admin/users/index.php?tab=admin&error=' . urlencode('Informasi profil staf dikelola mandiri oleh masing-masing akun melalui menu Profil & Ganti Password.')));
+        exit;
+    }
+
+    /**
+     * Reset password akun admin menjadi password sementara acak baru (wajib ganti saat login)
+     */
+    public function resetPassword($id = null) {
+        require_super_admin();
+        $id = (int)($id ?? $_GET['id'] ?? $_POST['id'] ?? 0);
         $current_user_id = $_SESSION['user_id'] ?? 0;
 
         if (!$id) {
-            header('Location: ' . base_url('views/admin/users/index.php?error=' . urlencode('ID User tidak valid.')));
+            header('Location: ' . base_url('views/admin/users/index.php?tab=admin&error=' . urlencode('ID akun admin tidak valid.')));
             exit;
         }
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id));
+        $res = reset_admin_password($id, $current_user_id);
+        if (!empty($res['success'])) {
+            $targetUser = $res['user'] ?? [];
+            $adminName = $targetUser['nama_lengkap'] ?? 'Admin';
+            $_SESSION['temp_password_flash'] = [
+                'mode' => 'reset',
+                'nama' => $adminName,
+                'email' => $targetUser['email'] ?? '',
+                'temp_password' => $res['temp_password'] ?? ''
+            ];
+            header('Location: ' . base_url('views/admin/users/index.php?tab=admin&msg=' . urlencode("Password akun {$adminName} berhasil di-reset ke password sementara baru.")));
             exit;
         }
 
-        $nama = trim($_POST['nama'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $wa = trim($_POST['no_whatsapp'] ?? '');
-        $role = trim($_POST['role'] ?? 'admin');
-        $password = $_POST['password'] ?? '';
-        $password_confirm = $_POST['password_confirm'] ?? '';
-
-        if (empty($nama) || empty($email) || empty($wa)) {
-            header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id . '&error=' . urlencode('Nama, email, dan WhatsApp wajib diisi.')));
-            exit;
-        }
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id . '&error=' . urlencode('Format alamat email tidak valid.')));
-            exit;
-        }
-
-        $newPassword = null;
-        if (!empty($password)) {
-            if (strlen($password) < 6) {
-                header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id . '&error=' . urlencode('Password minimal harus 6 karakter.')));
-                exit;
-            }
-            if ($password !== $password_confirm) {
-                header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id . '&error=' . urlencode('Konfirmasi password baru tidak cocok.')));
-                exit;
-            }
-            $newPassword = $password;
-        }
-
-        $res = update_user($id, $nama, $email, $wa, $role, $newPassword);
-        if ($res['success']) {
-            if ((int)$id === (int)$current_user_id) {
-                $_SESSION['user_nama'] = $nama;
-                $_SESSION['user_email'] = $email;
-                $_SESSION['user_role'] = $role;
-            }
-            header('Location: ' . base_url('views/admin/users/index.php?msg=' . urlencode("Data staf {$nama} berhasil diperbarui!")));
-            exit;
-        } else {
-            header('Location: ' . base_url('views/admin/users/edit.php?id=' . $id . '&error=' . urlencode($res['error'] ?? 'Gagal memperbarui user.')));
-            exit;
-        }
+        header('Location: ' . base_url('views/admin/users/index.php?tab=admin&error=' . urlencode($res['error'] ?? 'Gagal me-reset password admin.')));
+        exit;
     }
 
     /**
@@ -219,6 +198,8 @@ class UserController {
         $action = $_GET['action'] ?? $_POST['action'] ?? '';
         if ($action === 'create') {
             $this->store();
+        } elseif ($action === 'reset_password') {
+            $this->resetPassword($_GET['id'] ?? null);
         } elseif ($action === 'edit' || $action === 'update') {
             $this->update($_GET['id'] ?? null);
         } elseif ($action === 'delete') {
@@ -237,6 +218,8 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'UserController.php') {
     $controller = new UserController();
     if ($action === 'create' || $action === 'store') {
         $controller->store();
+    } elseif ($action === 'reset_password') {
+        $controller->resetPassword($_GET['id'] ?? null);
     } elseif ($action === 'edit' || $action === 'update') {
         $controller->update($_GET['id'] ?? null);
     } elseif ($action === 'delete') {

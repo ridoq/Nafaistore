@@ -186,16 +186,30 @@ function save_order(array $data): array
             ]);
             $orderId = $stmtOrd->fetchColumn();
 
-            // 3. Cari Product ID yang cocok
-            $stmtProd = $pdo->prepare("SELECT id FROM products WHERE name ILIKE :pname LIMIT 1");
-            $stmtProd->execute([':pname' => '%' . $newOrder['product_name'] . '%']);
-            $prodId = $stmtProd->fetchColumn();
+            // 3. Cari Product ID yang cocok (prioritaskan used_products.product_id atau exact name agar 'iPhone X' tidak cocok ke 'iPhone XS Max')
+            $rawProductSlug = (string)($data['product_id'] ?? '');
+            $explicitUsedId = (int)($data['used_id'] ?? 0);
+            $prodId = false;
+
+            if ($explicitUsedId > 0) {
+                $stmtUsedProd = $pdo->prepare("SELECT product_id FROM used_products WHERE id = :uid LIMIT 1");
+                $stmtUsedProd->execute([':uid' => $explicitUsedId]);
+                $prodId = $stmtUsedProd->fetchColumn();
+            }
+            if (!$prodId && $newOrder['product_name'] !== '') {
+                $stmtExact = $pdo->prepare("SELECT id FROM products WHERE LOWER(TRIM(name)) = LOWER(TRIM(:pname)) LIMIT 1");
+                $stmtExact->execute([':pname' => $newOrder['product_name']]);
+                $prodId = $stmtExact->fetchColumn();
+            }
+            if (!$prodId) {
+                $stmtProd = $pdo->prepare("SELECT id FROM products WHERE name ILIKE :pname ORDER BY LENGTH(name) ASC LIMIT 1");
+                $stmtProd->execute([':pname' => '%' . $newOrder['product_name'] . '%']);
+                $prodId = $stmtProd->fetchColumn();
+            }
             if (!$prodId) {
                 $prodId = 1; // Fallback
             }
 
-            $rawProductSlug = (string)($data['product_id'] ?? '');
-            $explicitUsedId = (int)($data['used_id'] ?? 0);
             $isSecondOrder = (
                 $explicitUsedId > 0 ||
                 (($data['condition'] ?? '') === 'Second') ||

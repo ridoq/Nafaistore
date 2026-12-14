@@ -360,7 +360,9 @@ function db_create_product_baru(array $data): ?int {
         $catName = $data['cat'] ?? 'Standard / Base Model';
         $catId = get_or_create_category_id($pdo, $catName);
         $name = trim($data['name'] ?? '');
-        $thumb = $data['thumbnail_image'] ?? 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp';
+        $thumb = !empty($data['thumbnail_image'])
+            ? $data['thumbnail_image']
+            : (!empty($data['img']) ? $data['img'] : 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp');
         $desc = $data['desc'] ?? ($name . ' unit baru garansi resmi.');
         $tokped = !empty($data['tokopedia_url']) ? trim($data['tokopedia_url']) : (!empty($data['tokopedia']) ? trim($data['tokopedia']) : null);
 
@@ -565,8 +567,15 @@ function db_create_product_second(array $data): ?int {
 
     try {
         $name = trim($data['name'] ?? '');
-        $stmtFind = $pdo->prepare("SELECT id FROM products WHERE name ILIKE :name LIMIT 1");
-        $stmtFind->execute([':name' => '%' . $name . '%']);
+        $stmtFind = $pdo->prepare("
+            SELECT id FROM products
+            WHERE LOWER(TRIM(name)) = LOWER(TRIM(:exact))
+               OR :raw_name ILIKE (TRIM(name) || ' %')
+            ORDER BY CASE WHEN LOWER(TRIM(name)) = LOWER(TRIM(:exact2)) THEN 0 ELSE 1 END,
+                     LENGTH(TRIM(name)) DESC
+            LIMIT 1
+        ");
+        $stmtFind->execute([':exact' => $name, ':raw_name' => $name, ':exact2' => $name]);
         $prodId = $stmtFind->fetchColumn();
 
         if (!$prodId) {
@@ -705,33 +714,102 @@ function db_update_product_second(string $idOrSlug, array $data): bool {
 }
 
 /**
- * Menghapus model produk atau unit second dari database PBL
+ * Menghapus model produk atau unit second dari database PBL dengan pengecekan relasi ketat (ON DELETE RESTRICT)
+ * @return array{ok:bool, reason:string, message:string}
  */
-function db_delete_product(string $idOrSlug): bool {
+function db_delete_product_detailed(string $idOrSlug): array {
     $pdo = getDB();
-    if (!$pdo) return false;
+    if (!$pdo) {
+        return ['ok' => false, 'reason' => 'db_error', 'message' => 'Koneksi database tidak tersedia.'];
+    }
 
     try {
         $usedId = resolve_used_id($idOrSlug);
         if ($usedId) {
+            $stmtActiveUsed = $pdo->prepare("
+                SELECT COUNT(*)
+                FROM order_items oi
+                JOIN orders o ON oi.order_id = o.id
+                WHERE oi.used_product_id = :uid AND LOWER(TRIM(o.status)) IN ('menunggu', 'dipesan', 'dikonfirmasi', 'siap_ambil', 'diproses')
+            ");
+            $stmtActiveUsed->execute([':uid' => $usedId]);
+            if ((int)$stmtActiveUsed->fetchColumn() > 0) {
+                return [
+                    'ok' => false,
+                    'reason' => 'active_order',
+                    'message' => 'Unit sedang dipesan dalam status menunggu, sehingga tidak dapat diedit atau dihapus.'
+                ];
+            }
+
             $stmt = $pdo->prepare("DELETE FROM used_products WHERE id = :id");
             $stmt->execute([':id' => $usedId]);
             sync_products_to_json();
-            return true;
+            return ['ok' => true, 'reason' => 'deleted', 'message' => 'Unit iPhone second berhasil dihapus.'];
         }
 
         $productId = resolve_product_id($idOrSlug);
         if ($productId) {
+            // 1. Tolak jika masih ada pesanan aktif (Dipesan / Menunggu)
+            $stmtActive = $pdo->prepare("
+                SELECT COUNT(*)
+                FROM order_items oi
+                JOIN orders o ON oi.order_id = o.id
+                WHERE oi.product_id = :pid AND LOWER(TRIM(o.status)) IN ('menunggu', 'dipesan', 'dikonfirmasi', 'siap_ambil', 'diproses')
+            ");
+            $stmtActive->execute([':pid' => $productId]);
+            if ((int)$stmtActive->fetchColumn() > 0) {
+                return [
+                    'ok' => false,
+                    'reason' => 'active_order',
+                    'message' => 'Model tidak dapat dihapus karena masih memiliki pesanan aktif.'
+                ];
+            }
+
+            // 2. Tolak jika masih terhubung riwayat pesanan (Selesai/Batal) atau unit second (ON DELETE RESTRICT)
+            $stmtOrderHistory = $pdo->prepare("SELECT COUNT(*) FROM order_items WHERE product_id = :pid");
+            $stmtOrderHistory->execute([':pid' => $productId]);
+            $orderCount = (int)$stmtOrderHistory->fetchColumn();
+
+            $stmtUsedRef = $pdo->prepare("SELECT COUNT(*) FROM used_products WHERE product_id = :pid");
+            $stmtUsedRef->execute([':pid' => $productId]);
+            $usedCount = (int)$stmtUsedRef->fetchColumn();
+
+            if ($orderCount > 0 || $usedCount > 0) {
+                return [
+                    'ok' => false,
+                    'reason' => 'restricted',
+                    'message' => 'Model tidak dapat dihapus karena masih terhubung dengan riwayat pesanan atau unit second (hapus riwayat terkait terlebih dahulu).'
+                ];
+            }
+
+            // 3. Belum pernah dipesan & tidak dipakai unit second -> DELETE permanen
             $stmt = $pdo->prepare("DELETE FROM products WHERE id = :id");
             $stmt->execute([':id' => $productId]);
             sync_products_to_json();
-            return true;
+            return ['ok' => true, 'reason' => 'deleted', 'message' => 'Model produk berhasil dihapus.'];
         }
 
-        return false;
+        return ['ok' => false, 'reason' => 'not_found', 'message' => 'Model produk tidak ditemukan.'];
+    } catch (\PDOException $e) {
+        if ($e->getCode() === '23503') {
+            return [
+                'ok' => false,
+                'reason' => 'restricted',
+                'message' => 'Model tidak dapat dihapus karena masih terhubung dengan riwayat pesanan atau unit second (hapus riwayat terkait terlebih dahulu).'
+            ];
+        }
+        return ['ok' => false, 'reason' => 'exception', 'message' => 'Gagal menghapus produk dari database.'];
     } catch (\Throwable $e) {
-        return false;
+        return ['ok' => false, 'reason' => 'exception', 'message' => 'Gagal menghapus produk dari database.'];
     }
+}
+
+/**
+ * Menghapus model produk atau unit second dari database PBL (boolean wrapper)
+ */
+function db_delete_product(string $idOrSlug): bool {
+    $res = db_delete_product_detailed($idOrSlug);
+    return !empty($res['ok']);
 }
 
 /**

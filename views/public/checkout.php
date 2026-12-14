@@ -224,7 +224,9 @@ require_once APP_ROOT . '/views/includes/navbar.php';
                     }
                 }
                 $rawImg = $targetProduct['img'] ?? 'assets/img/AsetProdukBaru/iphone-18-pro-max-deep-crimson.webp';
-                $imgSrc = (str_starts_with($rawImg, 'http') || str_starts_with($rawImg, 'assets/')) ? base_url($rawImg) : asset($rawImg);
+                $imgSrc = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://') || str_starts_with($rawImg, '//'))
+                    ? $rawImg
+                    : (str_starts_with($rawImg, 'assets/') ? base_url($rawImg) : asset($rawImg));
               ?>
               <div class="flex gap-4">
                 <img src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= htmlspecialchars($targetProduct['name']) ?>" class="h-24 w-24 shrink-0 rounded-2xl border border-silver-200 bg-cream object-contain p-2" />

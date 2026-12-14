@@ -43,16 +43,16 @@ function get_store_profile(): array {
                     'whatsapp' => $row['no_whatsapp'] ?? $default['whatsapp'],
                     'email' => $row['email_toko'] ?? $default['email'],
                     'address' => $row['alamat'] ?? $default['address'],
-                    'maps_url' => $row['maps_url'] ?? $default['maps_url'],
-                    'maps_embed' => $row['maps_embed'] ?? $default['maps_embed'],
-                    'hours_weekday' => $row['hours_weekday'] ?? '09.00–21.00',
-                    'hours_weekend' => $row['hours_weekend'] ?? '09.00–21.00',
-                    'hours_holiday' => $row['hours_holiday'] ?? '10.00–18.00',
+                    'maps_url' => !empty($row['maps_url']) ? $row['maps_url'] : $default['maps_url'],
+                    'maps_embed' => !empty($row['maps_embed']) ? $row['maps_embed'] : $default['maps_embed'],
+                    'hours_weekday' => !empty($row['hours_weekday']) ? $row['hours_weekday'] : (!empty($row['jam_operasional']) ? trim(str_ireplace(['Setiap Hari:', 'WIB'], '', (string)$row['jam_operasional'])) : '09.00–21.00'),
+                    'hours_weekend' => !empty($row['hours_weekend']) ? $row['hours_weekend'] : '09.00–21.00',
+                    'hours_holiday' => !empty($row['hours_holiday']) ? $row['hours_holiday'] : '10.00–18.00',
                     'instagram' => $row['instagram'] ?? $default['instagram'],
                     'tokopedia' => $row['tokopedia_url'] ?? $default['tokopedia'],
                     'tiktok' => $row['tiktok'] ?? $default['tiktok'],
                     'updated_at' => $row['updated_at'] ?? $default['updated_at'],
-                    'updated_by' => $row['updated_by'] ?? $default['updated_by']
+                    'updated_by' => !empty($row['updated_by']) ? $row['updated_by'] : $default['updated_by']
                 ];
             }
         } catch (\Throwable $e) {}
@@ -74,7 +74,9 @@ function save_store_profile(array $data): bool {
         $stmt = $pdo->prepare("
             UPDATE store_profiles 
             SET nama_toko = :name, no_whatsapp = :wa, email_toko = :email, alamat = :addr, 
-                jam_operasional = :jam, instagram = :ig, tokopedia_url = :toped, updated_at = NOW()
+                jam_operasional = :jam, hours_weekday = :hw, hours_weekend = :hwe, hours_holiday = :hhol,
+                maps_url = :murl, maps_embed = :memb, updated_by = :uby,
+                instagram = :ig, tokopedia_url = :toped, updated_at = NOW()
             WHERE id = 1
         ");
         return $stmt->execute([
@@ -82,7 +84,13 @@ function save_store_profile(array $data): bool {
             ':wa' => $updated['whatsapp'] ?? '',
             ':email' => $updated['email'] ?? '',
             ':addr' => $updated['address'] ?? '',
-            ':jam' => ($updated['hours_weekday'] ?? '09.00–21.00') . ' WIB',
+            ':jam' => trim((string)($updated['hours_weekday'] ?? '09.00–21.00')) . ' WIB',
+            ':hw' => trim((string)($updated['hours_weekday'] ?? '09.00–21.00')),
+            ':hwe' => trim((string)($updated['hours_weekend'] ?? '09.00–21.00')),
+            ':hhol' => trim((string)($updated['hours_holiday'] ?? '10.00–18.00')),
+            ':murl' => $updated['maps_url'] ?? '',
+            ':memb' => $updated['maps_embed'] ?? '',
+            ':uby' => $updated['updated_by'] ?? 'Super Admin',
             ':ig' => $updated['instagram'] ?? '',
             ':toped' => $updated['tokopedia'] ?? ''
         ]);

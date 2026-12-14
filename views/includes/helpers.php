@@ -17,7 +17,15 @@ function base_url($path = '') {
  * Mengembalikan path aset publik (css, js, img)
  */
 function asset($path = '') {
-    return BASE_URL . 'assets/' . ltrim($path, '/');
+    $clean = ltrim((string)$path, '/');
+    $url = BASE_URL . 'assets/' . $clean;
+    if ($clean !== '' && preg_match('/\.(css|js)$/i', $clean)) {
+        $fullPath = dirname(__DIR__, 2) . '/assets/' . $clean;
+        if (file_exists($fullPath)) {
+            $url .= '?v=' . filemtime($fullPath);
+        }
+    }
+    return $url;
 }
 
 /**

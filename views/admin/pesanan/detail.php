@@ -100,7 +100,7 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                                     <span class="inline-flex items-center rounded-full bg-cream px-3 py-1 text-xs font-semibold text-neutral-800 border border-silver-300">Dipesan</span>
                                 <?php endif; ?>
                             </div>
-                            <p class="text-sm text-neutral-500 mt-1">
+                            <p class="text-sm text-neutral-500 mt-1 break-words">
                                 WhatsApp: <a href="https://wa.me/<?= $cleanGuestPhone ?>" target="_blank" class="text-ink underline"><?= htmlspecialchars($order['customer_phone']) ?></a>
                                 <?= !empty($order['customer_email']) ? ' · Email: ' . htmlspecialchars($order['customer_email']) : '' ?>
                             </p>
@@ -167,20 +167,20 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                     <?php endif; ?>
 
                     <!-- Aksi Status Pesanan -->
-                    <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-silver-200">
+                    <div class="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-3 pt-4 border-t border-silver-200">
                         <?php
                         $stOrder = strtolower($order['status'] ?? 'menunggu');
                         if ($stOrder === 'selesai' || $stOrder === 'batal'):
                         ?>
-                        <form id="formDeleteOrderHistory" method="post" action="<?= base_url('controllers/OrderController.php?action=delete_order') ?>" class="inline">
+                        <form id="formDeleteOrderHistory" method="post" action="<?= base_url('controllers/OrderController.php?action=delete_order') ?>" class="w-full sm:w-auto">
                             <input type="hidden" name="code" value="<?= htmlspecialchars($order['code'] ?? '') ?>" />
-                            <button type="button" id="btnOpenDeleteHistoryModal" class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-6 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer">
+                            <button type="button" id="btnOpenDeleteHistoryModal" class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-6 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer">
                                 Hapus Riwayat
                             </button>
                         </form>
                         <?php else: ?>
-                        <button type="button" id="btnOpenCancelModal" class="rounded-full border border-silver-300 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-red-400 hover:text-red-600 cursor-pointer">Batalkan Pesanan</button>
-                        <button type="button" id="btnOpenVerifyModal" class="rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">Pembayaran Selesai</button>
+                        <button type="button" id="btnOpenCancelModal" class="w-full sm:w-auto rounded-full border border-silver-300 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-red-400 hover:text-red-600 cursor-pointer">Batalkan Pesanan</button>
+                        <button type="button" id="btnOpenVerifyModal" class="w-full sm:w-auto rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">Pembayaran Selesai</button>
                         <?php endif; ?>
                     </div>
                 </div>

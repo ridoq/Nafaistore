@@ -177,8 +177,8 @@ $productImage = preg_replace('#^assets/#', '', $productImage);
                             <h3 class="font-bold text-base text-ink">Daftar Varian & Stok</h3>
                             <p class="text-xs text-neutral-500 mt-0.5">Stok dan harga dikelola per kombinasi kapasitas dan warna fisik.</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                            <div class="w-40 sm:w-44">
+                        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <div class="flex-1 min-w-[140px] sm:flex-initial sm:w-44">
                                 <select id="variantSort" data-allow-deselect="true" class="m-0 h-9 w-full rounded-xl text-xs font-medium text-neutral-700">
                                     <option value="" hidden selected>Filter</option>
                                     <option value="capacity_asc">Kapasitas Terendah</option>
@@ -191,7 +191,7 @@ $productImage = preg_replace('#^assets/#', '', $productImage);
                                     <option value="name_desc">Z — A</option>
                                 </select>
                             </div>
-                            <button type="button" id="btnBukaModalTambah" class="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer self-start sm:self-auto">
+                            <button type="button" id="btnBukaModalTambah" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                                 <span>Tambah Varian</span>
                             </button>

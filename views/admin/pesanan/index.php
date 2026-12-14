@@ -103,10 +103,10 @@ rsort($available_years);
                 </div>
 
                 <!-- Filter & Action Bar: Search, Status, Sort, Export Excel -->
-                <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                     <!-- Search & Filter Controls -->
-                    <div class="flex flex-1 flex-wrap items-center gap-2.5">
-                        <div class="relative flex-1 sm:max-w-xs min-w-[200px]">
+                    <div class="flex flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div class="relative w-full sm:flex-1 sm:max-w-xs sm:min-w-[210px]">
                             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="11" cy="11" r="8" />
                                 <path d="m21 21-4.3-4.3" />
@@ -119,111 +119,113 @@ rsort($available_years);
                             />
                         </div>
 
-                        <div class="w-full sm:w-36">
-                            <select id="sortFilter" data-title="Urutkan" data-default-val="newest" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
-                                <option value="" disabled hidden>Urutkan</option>
-                                <option value="newest" selected>Terbaru</option>
-                                <option value="oldest">Terlama</option>
-                                <option value="price_desc">Total Tertinggi</option>
-                                <option value="price_asc">Total Terendah</option>
-                            </select>
-                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center">
+                            <div class="w-full sm:w-36">
+                                <select id="sortFilter" data-title="Urutkan" data-default-val="newest" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
+                                    <option value="" disabled hidden>Urutkan</option>
+                                    <option value="newest" selected>Terbaru</option>
+                                    <option value="oldest">Terlama</option>
+                                    <option value="price_desc">Total Tertinggi</option>
+                                    <option value="price_asc">Total Terendah</option>
+                                </select>
+                            </div>
 
-                        <div class="w-full sm:w-32">
-                            <select id="typeFilter" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
-                                <option value="all">Semua Tipe</option>
-                                <option value="Baru">Baru</option>
-                                <option value="Second">Second</option>
-                            </select>
-                        </div>
+                            <div class="w-full sm:w-32">
+                                <select id="typeFilter" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
+                                    <option value="all">Semua Tipe</option>
+                                    <option value="Baru">Baru</option>
+                                    <option value="Second">Second</option>
+                                </select>
+                            </div>
 
-                        <!-- Filter Periode (Apple iOS Wheel Picker: Bulan & Tahun) -->
-                        <div class="relative w-full sm:w-40" id="periodPickerWrap">
-                            <button
-                                type="button"
-                                id="periodPickerBtn"
-                                onclick="togglePeriodPicker(event)"
-                                class="flex h-10 w-full items-center justify-between rounded-xl border border-silver-200 bg-white px-3.5 text-xs font-medium text-ink shadow-sm transition hover:border-silver-300 hover:bg-neutral-50/90 focus:outline-none focus:ring-2 focus:ring-ink/10 cursor-pointer select-none"
-                                aria-haspopup="dialog"
-                                aria-expanded="false"
-                            >
-                                <span id="periodPickerBtnLabel" class="truncate font-medium text-ink">Periode</span>
-                                <svg id="periodPickerChevron" class="h-4 w-4 text-neutral-400 transition-transform duration-200 shrink-0 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
+                            <!-- Filter Periode (Apple iOS Wheel Picker: Bulan & Tahun) -->
+                            <div class="relative w-full sm:w-40" id="periodPickerWrap">
+                                <button
+                                    type="button"
+                                    id="periodPickerBtn"
+                                    onclick="togglePeriodPicker(event)"
+                                    class="flex h-10 w-full items-center justify-between rounded-xl border border-silver-200 bg-white px-3.5 text-xs font-medium text-ink shadow-sm transition hover:border-silver-300 hover:bg-neutral-50/90 focus:outline-none focus:ring-2 focus:ring-ink/10 cursor-pointer select-none"
+                                    aria-haspopup="dialog"
+                                    aria-expanded="false"
+                                >
+                                    <span id="periodPickerBtnLabel" class="truncate font-medium text-ink">Periode</span>
+                                    <svg id="periodPickerChevron" class="h-4 w-4 text-neutral-400 transition-transform duration-200 shrink-0 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
 
-                            <!-- Apple iOS Wheel Popover -->
-                            <div
-                                id="periodPickerPopover"
-                                class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 hidden w-72 sm:w-80 rounded-2xl border border-silver-200 bg-white p-4 shadow-2xl ring-1 ring-black/5 z-50 origin-top select-none transition-all duration-150"
-                            >
-                                <div class="flex items-center justify-between border-b border-silver-200 pb-3 mb-3">
-                                    <div>
-                                        <p class="text-xs font-bold text-ink">Filter Periode</p>
-                                        <p class="text-[11px] text-neutral-400">Pilih bulan &amp; tahun</p>
+                                <!-- Apple iOS Wheel Popover -->
+                                <div
+                                    id="periodPickerPopover"
+                                    class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 hidden w-72 max-w-[calc(100vw-2.5rem)] sm:w-80 rounded-2xl border border-silver-200 bg-white p-4 shadow-2xl ring-1 ring-black/5 z-50 origin-top select-none transition-all duration-150"
+                                >
+                                    <div class="flex items-center justify-between border-b border-silver-200 pb-3 mb-3">
+                                        <div>
+                                            <p class="text-xs font-bold text-ink">Filter Periode</p>
+                                            <p class="text-[11px] text-neutral-400">Pilih bulan &amp; tahun</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onclick="resetPeriodPicker(event)"
+                                            class="text-xs font-semibold text-neutral-500 hover:text-ink hover:underline cursor-pointer"
+                                        >
+                                            Reset
+                                        </button>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onclick="resetPeriodPicker(event)"
-                                        class="text-xs font-semibold text-neutral-500 hover:text-ink hover:underline cursor-pointer"
-                                    >
-                                        Reset
-                                    </button>
-                                </div>
 
-                                <!-- 2-Column Wheel Roller -->
-                                <div class="relative h-44 w-full overflow-hidden rounded-xl bg-silver-50 border border-silver-200/70">
-                                    <!-- Center Selection Indicator (Apple Bar) -->
-                                    <div class="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-10 rounded-xl bg-white border border-silver-200/90 shadow-2xs z-0"></div>
+                                    <!-- 2-Column Wheel Roller -->
+                                    <div class="relative h-44 w-full overflow-hidden rounded-xl bg-silver-50 border border-silver-200/70">
+                                        <!-- Center Selection Indicator (Apple Bar) -->
+                                        <div class="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-10 rounded-xl bg-white border border-silver-200/90 shadow-2xs z-0"></div>
 
-                                    <!-- Top & Bottom Gradient Vignette Fade -->
-                                    <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-silver-50 via-silver-50/80 to-transparent z-10"></div>
-                                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-silver-50 via-silver-50/80 to-transparent z-10"></div>
+                                        <!-- Top & Bottom Gradient Vignette Fade -->
+                                        <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-silver-50 via-silver-50/80 to-transparent z-10"></div>
+                                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-silver-50 via-silver-50/80 to-transparent z-10"></div>
 
-                                    <!-- Wheels -->
-                                    <div class="relative z-10 flex h-full">
-                                        <!-- Kolom Bulan -->
-                                        <div id="wheelMonths" class="flex-1 overflow-y-auto no-scrollbar scroll-smooth py-[68px] text-center" style="scroll-snap-type: y mandatory;"></div>
+                                        <!-- Wheels -->
+                                        <div class="relative z-10 flex h-full">
+                                            <!-- Kolom Bulan -->
+                                            <div id="wheelMonths" class="flex-1 overflow-y-auto no-scrollbar scroll-smooth py-[68px] text-center" style="scroll-snap-type: y mandatory;"></div>
 
-                                        <!-- Divider Vertikal Halus -->
-                                        <div class="w-px h-full bg-silver-200/50 relative z-10"></div>
+                                            <!-- Divider Vertikal Halus -->
+                                            <div class="w-px h-full bg-silver-200/50 relative z-10"></div>
 
-                                        <!-- Kolom Tahun -->
-                                        <div id="wheelYears" class="w-28 sm:w-32 overflow-y-auto no-scrollbar scroll-smooth py-[68px] text-center" style="scroll-snap-type: y mandatory;"></div>
+                                            <!-- Kolom Tahun -->
+                                            <div id="wheelYears" class="w-24 sm:w-32 overflow-y-auto no-scrollbar scroll-smooth py-[68px] text-center" style="scroll-snap-type: y mandatory;"></div>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <!-- Action Footer -->
-                                <div class="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-silver-200">
-                                    <span id="periodPreviewText" class="text-xs font-semibold text-neutral-700 truncate">Semua Periode</span>
-                                    <button
-                                        type="button"
-                                        onclick="applyPeriodPicker(event)"
-                                        class="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer shrink-0"
-                                    >
-                                        Terapkan
-                                    </button>
+                                    <!-- Action Footer -->
+                                    <div class="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-silver-200">
+                                        <span id="periodPreviewText" class="text-xs font-semibold text-neutral-700 truncate">Semua Periode</span>
+                                        <button
+                                            type="button"
+                                            onclick="applyPeriodPicker(event)"
+                                            class="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer shrink-0"
+                                        >
+                                            Terapkan
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="w-full sm:w-36">
-                            <select id="statusFilter" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
-                                <option value="all">Semua Status</option>
-                                <option value="Menunggu">Dipesan</option>
-                                <option value="Selesai">Terjual</option>
-                                <option value="Batal">Batal</option>
-                            </select>
+                            <div class="w-full sm:w-36">
+                                <select id="statusFilter" class="m-0 h-10 w-full rounded-xl text-xs font-medium text-neutral-700">
+                                    <option value="all">Semua Status</option>
+                                    <option value="Menunggu">Dipesan</option>
+                                    <option value="Selesai">Terjual</option>
+                                    <option value="Batal">Batal</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Tombol Export Excel -->
-                    <div class="flex items-center gap-2 self-start lg:self-auto">
+                    <div class="flex items-center gap-2 w-full sm:w-auto sm:self-start xl:self-auto">
                         <button
                             type="button"
                             id="btnExportExcel"
-                            class="inline-flex h-10 items-center gap-2 rounded-xl border border-silver-200 bg-white px-4 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-ink hover:text-ink hover:bg-silver-100 cursor-pointer"
+                            class="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-silver-200 bg-white px-4 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-ink hover:text-ink hover:bg-silver-100 cursor-pointer"
                             title="Export data pemesanan ke file Excel (CSV)"
                         >
                             <svg class="h-4 w-4 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -237,7 +239,7 @@ rsort($available_years);
                 <!-- Table Container Card -->
                 <div class="overflow-hidden rounded-2xl border border-silver-200 bg-white shadow-2xs">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm" id="orderTable">
+                        <table class="w-full min-w-[780px] text-left text-sm" id="orderTable">
                             <thead class="border-b border-silver-200 bg-silver-100/70 text-xs uppercase tracking-wider text-neutral-400">
                                 <tr>
                                     <th class="px-5 py-3.5 font-semibold">Kode & Tgl</th>
@@ -266,7 +268,7 @@ rsort($available_years);
                         <p class="text-xs text-neutral-500" id="paginationInfo">
                             Menampilkan <span id="pageStart" class="font-semibold text-ink">0</span>–<span id="pageEnd" class="font-semibold text-ink">0</span> dari <span id="totalFiltered" class="font-semibold text-ink">0</span> pesanan
                         </p>
-                        <div class="flex items-center gap-1.5" id="paginationNav">
+                        <div class="flex flex-wrap items-center gap-1.5" id="paginationNav">
                             <!-- Tombol navigasi Previous, Halaman, Next di-render di sini -->
                         </div>
                     </div>

@@ -1,6 +1,11 @@
 <?php
-// Set zona waktu default ke WIB (Asia/Jakarta)
-date_default_timezone_set('Asia/Jakarta');
+require_once __DIR__ . '/env.php';
+
+// Set zona waktu default dari .env (fallback: Asia/Jakarta)
+date_default_timezone_set((string) env('APP_TIMEZONE', 'Asia/Jakarta'));
+
+defined('APP_ENV') || define('APP_ENV', (string) env('APP_ENV', 'local'));
+defined('APP_DEBUG') || define('APP_DEBUG', (bool) env('APP_DEBUG', false));
 
 // Memulai Session
 if (session_status() === PHP_SESSION_NONE) {
@@ -56,4 +61,9 @@ $rootFolder = preg_replace('/(\/(admin|auth|views|controllers)(\/.*)?)$/', '', $
 $rootFolder = ($rootFolder === '/' || $rootFolder === '.') ? '' : rtrim($rootFolder, '/');
 
 defined('APP_ROOT') || define('APP_ROOT', dirname(__DIR__));
-define('BASE_URL', $protocol . $host . $rootFolder . '/');
+$envBaseUrl = trim((string) env('APP_URL', ''));
+if ($envBaseUrl !== '') {
+    define('BASE_URL', rtrim($envBaseUrl, '/') . '/');
+} else {
+    define('BASE_URL', $protocol . $host . $rootFolder . '/');
+}

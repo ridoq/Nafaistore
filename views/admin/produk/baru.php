@@ -47,6 +47,13 @@ foreach ($products_baru as $product) {
                 </div>
             <?php endif; ?>
 
+            <?php if (!empty($_GET['error'])): ?>
+                <div id="productDeleteErrorBanner" class="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                    <span>⚠️ <?= htmlspecialchars($_GET['error']) ?></span>
+                    <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="ml-4 text-red-600" aria-label="Tutup">×</a>
+                </div>
+            <?php endif; ?>
+
             <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Katalog Produk Baru</h2>
@@ -57,14 +64,14 @@ foreach ($products_baru as $product) {
                 </a>
             </section>
 
-            <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <article class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Model Baru</p>
-                    <p class="mt-3 text-2xl font-semibold tracking-tight"><?= number_format($total_models) ?> <span class="text-sm font-medium text-neutral-500">model</span></p>
+            <section class="grid grid-cols-2 gap-3 sm:gap-4">
+                <article class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Model Baru</p>
+                    <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-semibold tracking-tight"><?= number_format($total_models) ?> <span class="text-xs sm:text-sm font-medium text-neutral-500">model</span></p>
                 </article>
-                <article class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Stok</p>
-                    <p class="mt-3 text-2xl font-semibold tracking-tight"><?= number_format($total_units) ?> <span class="text-sm font-medium text-neutral-500">unit</span></p>
+                <article class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                    <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Stok</p>
+                    <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-semibold tracking-tight"><?= number_format($total_units) ?> <span class="text-xs sm:text-sm font-medium text-neutral-500">unit</span></p>
                 </article>
             </section>
 

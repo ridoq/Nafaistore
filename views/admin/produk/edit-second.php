@@ -16,9 +16,16 @@ if (!$targetProduct) {
     header('Location: ' . base_url('views/admin/produk/second.php'));
     exit;
 }
-if (($targetProduct['condition'] ?? '') === 'Second' && get_second_unit_status($targetProduct, get_orders()) === 'dipesan') {
-    header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($targetProduct['id']) . '&error=unit-booked'));
-    exit;
+if (($targetProduct['condition'] ?? '') === 'Second') {
+    $unitStatus = get_second_unit_status($targetProduct, get_orders());
+    if ($unitStatus === 'dipesan') {
+        header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($targetProduct['id']) . '&error=unit-booked'));
+        exit;
+    }
+    if ($unitStatus === 'terjual') {
+        header('Location: ' . base_url('views/admin/produk/detail-second.php?id=' . rawurlencode($targetProduct['id']) . '&error=unit-sold'));
+        exit;
+    }
 }
 
 $categories = [
@@ -98,7 +105,7 @@ if (empty($color_name)) $color_name = 'Space Grey';
                         <input type="text" name="name" value="<?= htmlspecialchars($targetProduct['name'] ?? '') ?>" required class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-ink" />
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label class="text-xs font-semibold text-neutral-700">Kategori <span class="text-red-500">*</span></label>
                             <select name="cat" required class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-ink">
@@ -108,15 +115,6 @@ if (empty($color_name)) $color_name = 'Space Grey';
                                     <?= htmlspecialchars($c) ?>
                                 </option>
                                 <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-neutral-700">Status Ketersediaan <span class="text-red-500">*</span></label>
-                            <select name="status" required class="mt-1.5 w-full rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-ink">
-                                <?php $currentStatus = strtolower(trim($targetProduct['status'] ?? 'tersedia')); ?>
-                                <option value="tersedia" <?= $currentStatus === 'tersedia' ? 'selected' : '' ?>>Tersedia di Gerai</option>
-                                <option value="dipesan" <?= in_array($currentStatus, ['dipesan', 'menunggu', 'booked'], true) ? 'selected' : '' ?>>Dipesan (Transaksi Menunggu)</option>
-                                <option value="terjual" <?= in_array($currentStatus, ['terjual', 'sold'], true) ? 'selected' : '' ?>>Terjual</option>
                             </select>
                         </div>
                         <div>
@@ -290,11 +288,11 @@ if (empty($color_name)) $color_name = 'Space Grey';
                         <textarea name="desc" rows="4" class="mt-1.5 w-full resize-none rounded-2xl border border-silver-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-ink"><?= htmlspecialchars($targetProduct['desc'] ?? '') ?></textarea>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-silver-100">
-                        <a href="<?= base_url('views/admin/produk/second.php') ?>" class="rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">
+                    <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 border-t border-silver-100">
+                        <a href="<?= base_url('views/admin/produk/second.php') ?>" class="inline-flex justify-center rounded-full border border-silver-200 bg-white px-6 py-3 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">
                             Batal
                         </a>
-                        <button type="submit" class="rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">
+                        <button type="submit" class="inline-flex justify-center rounded-full bg-ink px-8 py-3 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-sm cursor-pointer">
                             Perbarui Unit Second
                         </button>
                     </div>

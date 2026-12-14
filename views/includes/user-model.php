@@ -41,7 +41,7 @@ function get_all_users(): array {
     $db = getDB();
     if ($db instanceof PDO) {
         try {
-            $stmt = $db->query("SELECT id, nama_lengkap, email, no_whatsapp, role, created_at FROM users WHERE role IN ('super_admin', 'admin') ORDER BY id ASC");
+            $stmt = $db->query("SELECT id, nama_lengkap, email, no_whatsapp, role, COALESCE(must_change_password, FALSE) AS must_change_password, created_at FROM users WHERE role IN ('super_admin', 'admin') ORDER BY id ASC");
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             if ($rows && count($rows) > 0) return $rows;
         } catch (\Throwable $e) {}
@@ -117,12 +117,38 @@ function find_user_by_login(string $input): ?array {
     return null;
 }
 
-function create_user(string $nama, string $email, string $wa, string $password, string $role = 'admin'): array {
+function generate_temp_password(int $length = 8): string {
+    $length = max(8, $length);
+    $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $lower = 'abcdefghijkmnopqrstuvwxyz';
+    $digits = '23456789';
+    $all = $upper . $lower . $digits;
+
+    $chars = [
+        $upper[random_int(0, strlen($upper) - 1)],
+        $lower[random_int(0, strlen($lower) - 1)],
+        $digits[random_int(0, strlen($digits) - 1)],
+    ];
+    for ($i = count($chars); $i < $length; $i++) {
+        $chars[] = $all[random_int(0, strlen($all) - 1)];
+    }
+    for ($i = count($chars) - 1; $i > 0; $i--) {
+        $j = random_int(0, $i);
+        $tmp = $chars[$i];
+        $chars[$i] = $chars[$j];
+        $chars[$j] = $tmp;
+    }
+    return implode('', $chars);
+}
+
+function create_user(string $nama, string $email, string $wa, ?string $password = null, string $role = 'admin', bool $mustChangePassword = true): array {
     $role = ($role === 'super_admin') ? 'super_admin' : 'admin';
     $email = strtolower(trim($email));
     $nama = trim($nama);
     $wa = trim($wa);
-    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $plainPassword = ($password !== null && trim($password) !== '') ? $password : generate_temp_password(8);
+    $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
+    $mustChangeLiteral = $mustChangePassword ? 'TRUE' : 'FALSE';
 
     $db = getDB();
     if ($db instanceof PDO) {
@@ -133,7 +159,7 @@ function create_user(string $nama, string $email, string $wa, string $password, 
                 return ['success' => false, 'error' => 'Email sudah terdaftar untuk pengguna lain.'];
             }
 
-            $stmt = $db->prepare("INSERT INTO users (nama_lengkap, email, no_whatsapp, password_hash, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) RETURNING id");
+            $stmt = $db->prepare("INSERT INTO users (nama_lengkap, email, no_whatsapp, password_hash, role, must_change_password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, {$mustChangeLiteral}, NOW(), NOW()) RETURNING id");
             $stmt->execute([$nama, $email, $wa, $hash, $role]);
             $newId = $stmt->fetchColumn();
 
@@ -143,11 +169,78 @@ function create_user(string $nama, string $email, string $wa, string $password, 
                 'email' => $email,
                 'no_whatsapp' => $wa,
                 'role' => $role,
+                'must_change_password' => $mustChangePassword,
                 'created_at' => date('Y-m-d H:i:s')
             ];
-            return ['success' => true, 'user' => $newUser];
+            return ['success' => true, 'user' => $newUser, 'temp_password' => $plainPassword];
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => 'Gagal menyimpan ke database: ' . $e->getMessage()];
+        }
+    }
+
+    return ['success' => false, 'error' => 'Koneksi database PostgreSQL tidak tersedia.'];
+}
+
+function reset_admin_password($targetUserId, $actorUserId): array {
+    if ((int)$targetUserId === (int)$actorUserId) {
+        return ['success' => false, 'error' => 'Gunakan menu Profil & Ganti Password untuk memperbarui password akun Anda sendiri.'];
+    }
+
+    $targetUser = find_user_by_id($targetUserId);
+    if (!$targetUser) {
+        return ['success' => false, 'error' => 'Akun admin yang dipilih tidak ditemukan.'];
+    }
+    if (($targetUser['role'] ?? '') !== 'admin') {
+        return ['success' => false, 'error' => 'Reset password hanya dapat dilakukan untuk akun ber-role Admin.'];
+    }
+
+    $tempPassword = generate_temp_password(8);
+    $newHash = password_hash($tempPassword, PASSWORD_DEFAULT);
+
+    $db = getDB();
+    if ($db instanceof PDO) {
+        try {
+            $stmt = $db->prepare("UPDATE users SET password_hash = ?, must_change_password = TRUE, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$newHash, (int)$targetUserId]);
+            return ['success' => true, 'user' => $targetUser, 'temp_password' => $tempPassword];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'error' => 'Gagal me-reset password admin: ' . $e->getMessage()];
+        }
+    }
+
+    return ['success' => false, 'error' => 'Koneksi database PostgreSQL tidak tersedia.'];
+}
+
+function update_own_profile($userId, string $nama, string $email, string $wa): array {
+    $nama = trim($nama);
+    $email = strtolower(trim($email));
+    $wa = trim($wa);
+    $digitsWa = preg_replace('/\D/', '', $wa);
+
+    if (mb_strlen($nama) < 3) {
+        return ['success' => false, 'error' => 'Nama lengkap minimal terdiri dari 3 karakter.'];
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['success' => false, 'error' => 'Format alamat email tidak valid.'];
+    }
+    if (strlen($digitsWa) < 9 || strlen($digitsWa) > 15) {
+        return ['success' => false, 'error' => 'Nomor WhatsApp tidak valid (9–15 digit angka).'];
+    }
+
+    $db = getDB();
+    if ($db instanceof PDO) {
+        try {
+            $stmtCheck = $db->prepare("SELECT id FROM users WHERE LOWER(email) = :email AND id != :id LIMIT 1");
+            $stmtCheck->execute([':email' => $email, ':id' => (int)$userId]);
+            if ($stmtCheck->fetchColumn()) {
+                return ['success' => false, 'error' => 'Email tersebut sudah digunakan oleh akun lain.'];
+            }
+
+            $stmt = $db->prepare("UPDATE users SET nama_lengkap = ?, email = ?, no_whatsapp = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$nama, $email, $wa, (int)$userId]);
+            return ['success' => true];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'error' => 'Gagal memperbarui profil: ' . $e->getMessage()];
         }
     }
 
@@ -214,6 +307,65 @@ function delete_user($id, $currentUserId): array {
             return ['success' => true];
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => 'Gagal menghapus pengguna: ' . $e->getMessage()];
+        }
+    }
+
+    return ['success' => false, 'error' => 'Koneksi database PostgreSQL tidak tersedia.'];
+}
+
+/**
+ * Verifikasi password admin/super_admin terhadap hash DB.
+ * Fallback seeded hanya berlaku jika password_hash masih placeholder bawaan seeder.
+ */
+function verify_user_password(array $user, string $password): bool {
+    $hash = (string)($user['password_hash'] ?? '');
+    if ($hash !== '' && password_verify($password, $hash)) {
+        return true;
+    }
+
+    $legacySeedHash = '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC';
+    if ($hash === '' || $hash === $legacySeedHash) {
+        return in_array($password, ['admin123', 'password', 'admin'], true);
+    }
+
+    return false;
+}
+
+/**
+ * Ganti password akun admin/super_admin yang sedang login.
+ */
+function change_user_password($userId, string $currentPassword, string $newPassword, string $confirmPassword): array {
+    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+        return ['success' => false, 'error' => 'Semua kolom password wajib diisi.'];
+    }
+    if (strlen($newPassword) < 6) {
+        return ['success' => false, 'error' => 'Password baru minimal terdiri dari 6 karakter.'];
+    }
+    if ($newPassword !== $confirmPassword) {
+        return ['success' => false, 'error' => 'Konfirmasi password baru tidak cocok.'];
+    }
+    if ($newPassword === $currentPassword) {
+        return ['success' => false, 'error' => 'Password baru tidak boleh sama dengan password saat ini.'];
+    }
+
+    $user = find_user_by_id($userId);
+    if (!$user || !in_array($user['role'] ?? '', ['super_admin', 'admin'], true)) {
+        return ['success' => false, 'error' => 'Akun pengguna tidak ditemukan.'];
+    }
+
+    if (!verify_user_password($user, $currentPassword)) {
+        return ['success' => false, 'error' => 'Password saat ini tidak sesuai.'];
+    }
+
+    $db = getDB();
+    if ($db instanceof PDO) {
+        try {
+            $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+            $stmt = $db->prepare("UPDATE users SET password_hash = ?, must_change_password = FALSE, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$newHash, (int)$userId]);
+            return ['success' => true];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'error' => 'Gagal memperbarui password: ' . $e->getMessage()];
         }
     }
 

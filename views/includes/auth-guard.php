@@ -1,6 +1,30 @@
 <?php
 require_once dirname(__DIR__, 2) . '/config/app.php';
+require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once __DIR__ . '/helpers.php';
+
+function must_change_password_active(): bool
+{
+    if (empty($_SESSION['user_id'])) {
+        return false;
+    }
+
+    if (function_exists('getDB')) {
+        $db = getDB();
+        if ($db instanceof PDO) {
+            try {
+                $stmt = $db->prepare("SELECT COALESCE(must_change_password, FALSE) FROM users WHERE id = ? LIMIT 1");
+                $stmt->execute([(int)$_SESSION['user_id']]);
+                $val = $stmt->fetchColumn();
+                if ($val !== false) {
+                    $_SESSION['must_change_password'] = (bool)$val;
+                }
+            } catch (\Throwable $e) {}
+        }
+    }
+
+    return !empty($_SESSION['must_change_password']);
+}
 
 function require_auth($allowed_roles = ['super_admin', 'admin'])
 {
@@ -16,6 +40,21 @@ function require_auth($allowed_roles = ['super_admin', 'admin'])
         if (!in_array($user_role, (array)$allowed_roles)) {
             http_response_code(403);
             die('Akses Ditolak: Anda tidak memiliki izin untuk mengakses halaman ini.');
+        }
+    }
+
+    if (must_change_password_active()) {
+        $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $action = $_GET['action'] ?? $_POST['action'] ?? '';
+        $isProfilAkunPage = (strpos($scriptName, '/views/admin/profil-akun/index.php') !== false);
+        $isAllowedAuthAction = (
+            strpos($scriptName, '/controllers/AuthController.php') !== false
+            && in_array($action, ['change_password', 'update_profile', 'logout'], true)
+        );
+
+        if (!$isProfilAkunPage && !$isAllowedAuthAction) {
+            header('Location: ' . base_url('views/admin/profil-akun/index.php?force_pw=1'));
+            exit;
         }
     }
 }

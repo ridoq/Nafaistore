@@ -120,6 +120,13 @@ usort($products_second, static function ($a, $b) {
                     </div>
                 <?php endif; ?>
 
+                <?php if (!empty($_GET['error'])): ?>
+                    <div id="secondDeleteErrorBanner" class="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                        <span>⚠️ <?= htmlspecialchars($_GET['error']) ?></span>
+                        <a href="<?= base_url('views/admin/produk/second.php') ?>" class="ml-4 text-red-600" aria-label="Tutup">×</a>
+                    </div>
+                <?php endif; ?>
+
                 <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Katalog Produk Second</h2>
@@ -130,14 +137,14 @@ usort($products_second, static function ($a, $b) {
                     </a>
                 </section>
 
-                <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <article class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Unit Second Terjual</p>
-                        <p class="mt-3 text-2xl font-semibold tracking-tight text-ink"><?= number_format($sold_second_count) ?> <span class="text-sm font-medium text-neutral-500">unit terjual</span></p>
+                <section class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <article class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Unit Second Terjual</p>
+                        <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-semibold tracking-tight text-ink"><?= number_format($sold_second_count) ?> <span class="text-xs sm:text-sm font-medium text-neutral-500">unit terjual</span></p>
                     </article>
-                    <article class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Unit Second</p>
-                        <p class="mt-3 text-2xl font-semibold tracking-tight text-ink"><?= number_format($total_second) ?> <span class="text-sm font-medium text-neutral-500">unit</span></p>
+                    <article class="rounded-2xl border border-silver-200 bg-white p-4 sm:p-5 shadow-sm">
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-400">Total Unit Second</p>
+                        <p class="mt-2 sm:mt-3 text-xl sm:text-2xl font-semibold tracking-tight text-ink"><?= number_format($total_second) ?> <span class="text-xs sm:text-sm font-medium text-neutral-500">unit</span></p>
                     </article>
                 </section>
 
@@ -248,7 +255,7 @@ usort($products_second, static function ($a, $b) {
                         <p class="text-xs text-neutral-500" id="paginationInfo">
                             Menampilkan <span id="pageStart" class="font-semibold text-ink">0</span>–<span id="pageEnd" class="font-semibold text-ink">0</span> dari <span id="totalFiltered" class="font-semibold text-ink">0</span> unit second
                         </p>
-                        <div class="flex items-center gap-1.5" id="paginationNav">
+                        <div class="flex flex-wrap items-center gap-1.5" id="paginationNav">
                             <!-- Navigasi tombol halaman di-render via JavaScript -->
                         </div>
                     </div>

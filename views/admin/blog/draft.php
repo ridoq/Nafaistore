@@ -80,7 +80,7 @@ if ($msg === 'draft_created') {
                         <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Draft Artikel</h1>
                         <p class="mt-1 text-sm text-neutral-500">Daftar artikel yang belum dipublikasikan dan tersimpan hanya untuk internal toko.</p>
                     </div>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <a href="<?= base_url('views/admin/blog/index.php') ?>" class="inline-flex items-center gap-1.5 rounded-full border border-silver-200 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-600 shadow-2xs transition hover:border-ink hover:text-ink cursor-pointer">
                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                             Kembali ke Blog Publish
@@ -115,9 +115,9 @@ if ($msg === 'draft_created') {
                 </div>
 
                 <!-- Card Tabel Artikel Draft (Tanpa Kolom Status & Tanpa Badge Pill) -->
-                <div class="rounded-3xl border border-silver-200 bg-white p-6 shadow-sm">
+                <div class="rounded-3xl border border-silver-200 bg-white p-4 sm:p-6 shadow-sm">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
+                        <table class="w-full min-w-[600px] text-left text-sm">
                             <thead class="border-b border-silver-200 text-xs uppercase tracking-wider text-neutral-400">
                                 <tr>
                                     <th class="pb-3.5 font-semibold">Artikel</th>

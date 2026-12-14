@@ -127,9 +127,9 @@ if ($msg === 'published_created') {
                 </div>
 
                 <!-- Card Tabel Artikel Publish (Tanpa Kolom Status & Tanpa Badge Pill) -->
-                <div class="rounded-3xl border border-silver-200 bg-white p-6 shadow-sm">
+                <div class="rounded-3xl border border-silver-200 bg-white p-4 sm:p-6 shadow-sm">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
+                        <table class="w-full min-w-[600px] text-left text-sm">
                             <thead class="border-b border-silver-200 text-xs uppercase tracking-wider text-neutral-400">
                                 <tr>
                                     <th class="pb-3.5 font-semibold">Artikel</th>
