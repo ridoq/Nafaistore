@@ -1,0 +1,40 @@
+# NAFA iSTORE — Contoh Konfigurasi Nginx Aman (Laragon / Produksi)
+# Letakkan aturan blokir file sensitif di atas blok `location ~ \.php$`
+# karena Nginx mengevaluasi regex location berdasarkan urutan kemunculan.
+
+server {
+    listen 80;
+    server_name nafaistore.local;
+    root /var/www/nafaistore;
+    index index.php index.html;
+
+    autoindex off;
+    charset utf-8;
+
+    # Blokir file tersembunyi (.env, .env.example, .git, .htaccess, dll.)
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 403;
+    }
+
+    # Blokir akses web langsung ke skema SQL, konfigurasi env, & direktori internal
+    location ~* ^/(?:database/|config/(?:app|database|env)\.php|implementasi/) {
+        deny all;
+        return 403;
+    }
+
+    location ~* \.(?:sql|ini|log|conf|example)$ {
+        deny all;
+        return 403;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass 127.0.0.1:9000;
+    }
+}
