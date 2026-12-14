@@ -490,7 +490,7 @@ if ($msg === 'draft_created') {
         if (!content) return '<p class="text-neutral-400 italic">Konten artikel belum diisi.</p>';
         // Jika sudah mengandung markup HTML dari editor
         if (/<(?:p|h[1-6]|ul|ol|li|div|blockquote)[\s>]/i.test(content)) {
-            return content;
+            return typeof window.sanitizeHTML === 'function' ? window.sanitizeHTML(content) : escapeHtml(content);
         }
 
         const paragraphs = content.split(/\n\n+/);

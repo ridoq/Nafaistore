@@ -158,23 +158,26 @@ if (typeof window !== 'undefined') {
 }
 
 function postCardHTML(p) {
+  const esc = typeof window !== 'undefined' && typeof window.escapeHTML === 'function'
+    ? window.escapeHTML
+    : (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   // Kirim ID unik artikel (p.id numerik / slug) secara tepat
   const postId = (typeof p.id !== 'undefined' && p.id !== null) ? p.id : (p.numeric_id || p.slug);
   const detailLink = window.location.pathname.endsWith('.html')
     ? `blog-detail.html?id=${encodeURIComponent(postId)}`
     : getAppUrl(`index.php?page=blog-detail&id=${encodeURIComponent(postId)}`);
   return `
-  <a href="${detailLink}" class="group block overflow-hidden rounded-3xl border border-silver-200 bg-white transition hover:-translate-y-1 hover:border-creamdark hover:shadow-xl hover:shadow-silver-200/70">
+  <a href="${esc(detailLink)}" class="group block overflow-hidden rounded-3xl border border-silver-200 bg-white transition hover:-translate-y-1 hover:border-creamdark hover:shadow-xl hover:shadow-silver-200/70">
     <div class="overflow-hidden bg-cream">
-      <img src="${p.img}" alt="${p.title}" loading="lazy" class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+      <img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
     </div>
     <div class="p-6">
       <div class="flex items-center gap-2 text-xs text-neutral-400">
-        <span class="rounded-full bg-cream px-3 py-1 font-semibold text-ink">${p.cat}</span>
+        <span class="rounded-full bg-cream px-3 py-1 font-semibold text-ink">${esc(p.cat)}</span>
       </div>
-      <h3 class="mt-3 font-semibold leading-snug group-hover:underline">${p.title}</h3>
-      <p class="mt-2 text-sm text-neutral-500 line-clamp-2">${p.excerpt}</p>
-      <p class="mt-4 text-xs text-neutral-400">${p.date}</p>
+      <h3 class="mt-3 font-semibold leading-snug group-hover:underline">${esc(p.title)}</h3>
+      <p class="mt-2 text-sm text-neutral-500 line-clamp-2">${esc(p.excerpt)}</p>
+      <p class="mt-4 text-xs text-neutral-400">${esc(p.date)}</p>
     </div>
   </a>`;
 }

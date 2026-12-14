@@ -211,7 +211,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
   </div>
 
 <?php
-$extra_scripts = '<script>window.INITIAL_PRODUCT = ' . json_encode($targetProduct, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>'
+$extra_scripts = '<script>window.INITIAL_PRODUCT = ' . json_for_js($targetProduct) . ';</script>'
                . '<script src="' . asset_v('js/pages/detail-produk.js') . '"></script>';
 require_once APP_ROOT . '/views/includes/footer.php';
 ?>

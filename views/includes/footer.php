@@ -160,9 +160,9 @@ require_once __DIR__ . '/helpers.php';
     ?>
     <script>
         if (!window.INITIAL_PRODUCTS) {
-            window.INITIAL_PRODUCTS = <?= json_encode(function_exists('get_public_db_products') ? get_public_db_products() : (function_exists('get_db_products') ? get_db_products() : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+            window.INITIAL_PRODUCTS = <?= json_for_js(function_exists('get_public_db_products') ? get_public_db_products() : (function_exists('get_db_products') ? get_db_products() : [])) ?>;
         }
-        window.STORE = <?= json_encode($jsStoreData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+        window.STORE = <?= json_for_js($jsStoreData) ?>;
     </script>
     <script src="<?= asset_v('js/data-produk.js') ?>"></script>
     <script src="<?= asset_v('js/components/navbar.js') ?>"></script>

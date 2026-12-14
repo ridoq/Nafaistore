@@ -309,9 +309,9 @@ rsort($available_years);
 
     <!-- Data Mentah dari PHP untuk Client-side Controller -->
     <script>
-        const ALL_ORDERS = <?= json_encode($orders, JSON_UNESCAPED_UNICODE) ?>;
-        const DETAIL_BASE_URL = <?= json_encode(base_url('views/admin/pesanan/detail.php')) ?>;
-        const AVAILABLE_YEARS = <?= json_encode($available_years) ?>;
+        const ALL_ORDERS = <?= json_for_js($orders) ?>;
+        const DETAIL_BASE_URL = <?= json_for_js(base_url('views/admin/pesanan/detail.php')) ?>;
+        const AVAILABLE_YEARS = <?= json_for_js($available_years) ?>;
         const ITEMS_PER_PAGE = 10;
         let currentPage = 1;
         let filteredOrders = [...ALL_ORDERS];

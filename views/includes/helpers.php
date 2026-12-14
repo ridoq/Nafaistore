@@ -467,3 +467,13 @@ function require_post_and_csrf(bool $forceJson = false): void {
         exit;
     }
 }
+
+/**
+ * Meng-encode data PHP menjadi JSON aman untuk disisipkan langsung ke tag script HTML
+ */
+function json_for_js($data): string {
+    return (string)json_encode(
+        $data,
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+    );
+}

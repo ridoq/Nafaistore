@@ -47,24 +47,35 @@ function renderArticle() {
   }
 
   /* Render isi konten artikel */
+  const esc = typeof window.escapeHTML === "function"
+    ? window.escapeHTML
+    : (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const safeHtml = typeof window.sanitizeHTML === "function" ? window.sanitizeHTML : esc;
+
   if (aBody) {
     if (Array.isArray(p.body) && p.body.length > 0) {
       aBody.innerHTML = p.body
-        .map((par) =>
-          par.startsWith("## ")
-            ? `<h2 class="!mt-8 text-xl font-semibold text-ink">${par.replace("## ", "")}</h2>`
-            : `<p>${par}</p>`
-        )
+        .map((par) => {
+          const txt = String(par || "");
+          return txt.startsWith("## ")
+            ? `<h2 class="!mt-8 text-xl font-semibold text-ink">${esc(txt.replace("## ", ""))}</h2>`
+            : `<p>${esc(txt)}</p>`;
+        })
         .join("");
     } else if (p.content) {
-      const paragraphs = p.content.split(/\n\n+/);
-      aBody.innerHTML = paragraphs
-        .map((par) =>
-          par.startsWith("## ")
-            ? `<h2 class="!mt-8 text-xl font-semibold text-ink">${par.replace("## ", "")}</h2>`
-            : `<p>${par.replace(/\n/g, "<br>")}</p>`
-        )
-        .join("");
+      const rawContent = String(p.content);
+      if (/<(?:p|h[1-6]|ul|ol|li|div|blockquote)[\s>]/i.test(rawContent)) {
+        aBody.innerHTML = safeHtml(rawContent);
+      } else {
+        const paragraphs = rawContent.split(/\n\n+/);
+        aBody.innerHTML = paragraphs
+          .map((par) =>
+            par.startsWith("## ")
+              ? `<h2 class="!mt-8 text-xl font-semibold text-ink">${esc(par.replace("## ", ""))}</h2>`
+              : `<p>${esc(par).replace(/\n/g, "<br>")}</p>`
+          )
+          .join("");
+      }
     }
   }
 

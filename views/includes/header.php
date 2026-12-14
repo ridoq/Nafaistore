@@ -26,6 +26,7 @@ $page_title = $page_title ?? 'NAFA iSTORE — World From Device';
     <script>
         window.BASE_URL = <?= json_encode(base_url()) ?>;
     </script>
+    <script src="<?= asset_v('js/components/sanitize.js') ?>"></script>
 
     <!-- Main Modular Stylesheet (Termasuk Atomic CSS & Reset) -->
     <link rel="stylesheet" href="<?= asset_v('css/main.css') ?>" />

@@ -13,7 +13,7 @@ $page_title = 'Katalog iPhone Second Bergaransi — NAFA iSTORE';
 $current_page = 'iphone-second';
 
 // Inject data produk second langsung ke head sebelum script client-side dieksekusi
-$extra_head = '<script>window.INITIAL_PRODUCTS = ' . json_encode($secondProducts, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>';
+$extra_head = '<script>window.INITIAL_PRODUCTS = ' . json_for_js($secondProducts) . ';</script>';
 
 require_once APP_ROOT . '/views/includes/header.php';
 require_once APP_ROOT . '/views/includes/navbar.php';

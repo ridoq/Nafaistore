@@ -17,6 +17,18 @@ let selStorage = null;
 let selColor = null;
 let selQty = 1;
 
+function escHtmlSafe(val) {
+  if (typeof window !== "undefined" && typeof window.escapeHTML === "function") {
+    return window.escapeHTML(val);
+  }
+  return String(val == null ? "" : val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function renderDetail() {
   const notFound = document.getElementById("notFound");
   const productWrap = document.getElementById("productWrap");
@@ -68,8 +80,8 @@ function initPage() {
       .map(
         ([k, v]) => `
       <div class="flex justify-between gap-6 border-b border-silver-200 py-4 text-sm">
-        <dt class="text-neutral-400">${k}</dt>
-        <dd class="text-right font-medium">${v}</dd>
+        <dt class="text-neutral-400">${escHtmlSafe(k)}</dt>
+        <dd class="text-right font-medium">${escHtmlSafe(v)}</dd>
       </div>`
       )
       .join("");
@@ -150,13 +162,19 @@ function renderThumbs(galleryList, activeSrc) {
       const isMatch = src === activeSrc || (activeSrc && (activeSrc.endsWith(src) || src.endsWith(activeSrc)));
       const thumbUrl = typeof resolveAssetUrl === "function" ? resolveAssetUrl(src) : src;
       return `
-      <button type="button" onclick="switchImage('${src}', this)" class="product-stage relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 transition sm:h-22 sm:w-22 ${
+      <button type="button" data-src="${escHtmlSafe(src)}" class="thumb-pick-btn product-stage relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 transition sm:h-22 sm:w-22 ${
         isMatch ? "border-ink ring-2 ring-ink/10" : "border-silver-200 hover:border-neutral-400"
       }">
-        <img src="${thumbUrl}" alt="Foto unit" class="aspect-square h-full w-full object-contain p-1.5" />
+        <img src="${escHtmlSafe(thumbUrl)}" alt="Foto unit" class="aspect-square h-full w-full object-contain p-1.5" />
       </button>`;
     })
     .join("");
+
+  thumbs.querySelectorAll(".thumb-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchImage(btn.dataset.src || "", btn);
+    });
+  });
 
   // Attach listener scroll jika belum ada
   if (!thumbs.dataset.arrowListenerAttached) {
@@ -228,16 +246,22 @@ function renderStorages(storagesList) {
   storageOpts.innerHTML = list
     .map(
       (s) => `
-      <button onclick="pickStorage('${s.label}', this)"
-        class="rounded-2xl border px-5 py-3 text-sm font-semibold transition ${
+      <button type="button" data-storage="${escHtmlSafe(s.label)}"
+        class="storage-pick-btn rounded-2xl border px-5 py-3 text-sm font-semibold transition ${
           s.label === (selStorage ? selStorage.label : "")
             ? "border-ink bg-ink text-white"
             : "border-silver-200 hover:border-creamdark"
         }">
-        ${s.label}
+        ${escHtmlSafe(s.label)}
       </button>`
     )
     .join("");
+
+  storageOpts.querySelectorAll(".storage-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pickStorage(btn.dataset.storage || "", btn);
+    });
+  });
 }
 
 function renderColors(colorsList) {
@@ -268,17 +292,22 @@ function renderColors(colorsList) {
       const tooltipText = outOfStock ? `${c} (Habis)` : c;
 
       return `
-      <button type="button" onclick="pickColor('${c}')" aria-label="Warna ${c}${outOfStock ? ' (Habis)' : ''}"
-        class="group/sw relative grid h-10 w-10 place-items-center rounded-full transition">
+      <button type="button" data-color="${escHtmlSafe(c)}" aria-label="Warna ${escHtmlSafe(c)}${outOfStock ? ' (Habis)' : ''}"
+        class="color-pick-btn group/sw relative grid h-10 w-10 place-items-center rounded-full transition">
         <span class="relative block h-7 w-7 rounded-full transition duration-200 ${ringClass} ${!active && outOfStock ? 'group-hover/sw:scale-105' : ''}">
-          <span class="block h-full w-full rounded-full ${outOfStock ? 'opacity-40' : ''}" style="background:${hex}"></span>
+          <span class="block h-full w-full rounded-full ${outOfStock ? 'opacity-40' : ''}" style="background:${escHtmlSafe(hex)}"></span>
           ${dashedSvg}
         </span>
         <span
-          class="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/sw:opacity-100">${tooltipText}</span>
+          class="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/sw:opacity-100">${escHtmlSafe(tooltipText)}</span>
       </button>`;
     })
     .join("");
+  colorOpts.querySelectorAll(".color-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pickColor(btn.dataset.color || "");
+    });
+  });
   updateMainColorChip();
 }
 

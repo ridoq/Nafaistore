@@ -338,8 +338,8 @@ require_once APP_ROOT . '/views/includes/navbar.php';
 </section>
 
 <?php
-$extra_scripts = '<script>window.INITIAL_PRODUCTS = ' . json_encode(get_public_db_products(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>'
-    . '<script>window.NAFA_BLOG_POSTS = ' . json_encode($js_blog_posts, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>'
+$extra_scripts = '<script>window.INITIAL_PRODUCTS = ' . json_for_js(get_public_db_products()) . ';</script>'
+    . '<script>window.NAFA_BLOG_POSTS = ' . json_for_js($js_blog_posts) . ';</script>'
     . '<script src="' . asset_v('js/data-blog.js') . '"></script>'
     . '<script src="' . asset_v('js/pages/home.js') . '"></script>';
 require_once APP_ROOT . '/views/includes/footer.php';

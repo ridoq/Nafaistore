@@ -70,6 +70,7 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
         </div>
     </div>
 </header>
+<script src="<?= asset_v('js/components/sanitize.js') ?>"></script>
 <script>
 window.CSRF_TOKEN = <?= json_encode(csrf_token(), JSON_UNESCAPED_SLASHES) ?>;
 window.submitPostForm = function(actionUrl, params) {

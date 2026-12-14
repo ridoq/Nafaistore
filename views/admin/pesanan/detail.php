@@ -704,10 +704,10 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                     formData.append('csrf_token', window.CSRF_TOKEN || '');
                     formData.append('action', 'add');
                     formData.append('format', 'json');
-                    formData.append('name', <?= json_encode($order['customer_name'] ?? 'Guest') ?>);
-                    formData.append('phone', <?= json_encode($order['customer_phone'] ?? '') ?>);
-                    formData.append('email', <?= json_encode($order['customer_email'] ?? '') ?>);
-                    formData.append('order_code', <?= json_encode($order['code'] ?? '') ?>);
+                    formData.append('name', <?= json_for_js($order['customer_name'] ?? 'Guest') ?>);
+                    formData.append('phone', <?= json_for_js($order['customer_phone'] ?? '') ?>);
+                    formData.append('email', <?= json_for_js($order['customer_email'] ?? '') ?>);
+                    formData.append('order_code', <?= json_for_js($order['code'] ?? '') ?>);
                     formData.append('reason', blacklistReasonInput ? blacklistReasonInput.value : '');
 
                     const res = await fetch('<?= base_url('controllers/OrderController.php?action=blacklist') ?>', {

@@ -32,7 +32,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
   </main>
 
 <?php
-$extra_scripts = '<script>window.NAFA_BLOG_POSTS = ' . json_encode($js_blog_posts, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>'
+$extra_scripts = '<script>window.NAFA_BLOG_POSTS = ' . json_for_js($js_blog_posts) . ';</script>'
                . '<script src="' . asset_v('js/data-blog.js') . '"></script>'
                . '<script src="' . asset_v('js/pages/blog.js') . '"></script>';
 require_once APP_ROOT . '/views/includes/footer.php';

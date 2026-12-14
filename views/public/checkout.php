@@ -339,8 +339,8 @@ $extra_scripts = '<script>'
                . 'window.__ORDER_ENDPOINT__ = ' . json_encode(base_url('controllers/OrderController.php?action=create_order')) . ';'
                . 'window.__CHECK_CUSTOMER_ENDPOINT__ = ' . json_encode(base_url('controllers/OrderController.php?action=check_customer')) . ';'
                . 'window.__CSRF_TOKEN__ = ' . json_encode(csrf_token(), JSON_UNESCAPED_SLASHES) . ';'
-               . 'window.INITIAL_PRODUCT = ' . json_encode($targetProduct, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';'
-               . 'window.INITIAL_PRODUCTS = ' . json_encode(get_public_db_products(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';'
+               . 'window.INITIAL_PRODUCT = ' . json_for_js($targetProduct) . ';'
+               . 'window.INITIAL_PRODUCTS = ' . json_for_js(get_public_db_products()) . ';'
                . '</script>'
                . '<script src="' . asset_v('js/pages/checkout.js') . '"></script>';
 require_once APP_ROOT . '/views/includes/footer.php';

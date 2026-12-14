@@ -1500,6 +1500,9 @@ if (typeof window !== 'undefined') {
    Responsif: pas untuk grid 2 kolom di HP & 3 kolom di desktop. */
 function productCardHTML(p) {
   if (!p) return '';
+  const esc = typeof window !== 'undefined' && typeof window.escapeHTML === 'function'
+    ? window.escapeHTML
+    : (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const item = normalizeProduct(p);
   const detailLink = window.location.pathname.endsWith('.html')
     ? `detail-produk.html?id=${encodeURIComponent(item.id)}`
@@ -1508,16 +1511,16 @@ function productCardHTML(p) {
   const displayImg = resolveAssetUrl(item.img);
 
   return `
-  <a href="${detailLink}"
+  <a href="${esc(detailLink)}"
      class="group block rounded-2xl border border-silver-200 bg-white p-2.5 transition hover:-translate-y-1 hover:border-creamdark hover:shadow-xl hover:shadow-silver-200/70 sm:rounded-3xl sm:p-4">
     <div class="product-stage product-stage-halo relative overflow-hidden rounded-xl sm:rounded-2xl">
-      <img src="${displayImg}" alt="${item.name}" loading="lazy"
+      <img src="${esc(displayImg)}" alt="${esc(item.name)}" loading="lazy"
            class="relative z-[1] aspect-square w-full object-contain p-2 sm:p-3 transition duration-500 group-hover:scale-105" />
     </div>
     <div class="p-2 pb-1 sm:p-3 sm:pb-2">
-      <p class="text-[9px] font-semibold uppercase tracking-[0.15em] text-neutral-400 sm:text-[11px] sm:tracking-[0.2em]">${item.cat || 'iPhone'}</p>
-      <h3 class="mt-1 text-sm font-semibold leading-snug sm:text-base">${item.name}</h3>
-      <p class="mt-0.5 text-[11px] text-neutral-500 sm:text-xs">${item.spec}</p>
+      <p class="text-[9px] font-semibold uppercase tracking-[0.15em] text-neutral-400 sm:text-[11px] sm:tracking-[0.2em]">${esc(item.cat || 'iPhone')}</p>
+      <h3 class="mt-1 text-sm font-semibold leading-snug sm:text-base">${esc(item.name)}</h3>
+      <p class="mt-0.5 text-[11px] text-neutral-500 sm:text-xs">${esc(item.spec)}</p>
       <div class="mt-2 flex items-end justify-between gap-2 sm:mt-3 sm:gap-3">
         <div>
           <p class="text-sm font-semibold sm:text-base">${rupiah(item.price)}</p>

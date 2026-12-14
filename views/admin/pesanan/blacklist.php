@@ -200,7 +200,7 @@ $query = trim($_GET['q'] ?? '');
     </div>
 
     <script>
-        const initialData = <?= json_encode($blacklist, JSON_UNESCAPED_UNICODE) ?>;
+        const initialData = <?= json_for_js($blacklist) ?>;
         let blacklistData = [...initialData];
         let pendingDeleteId = null;
 
