@@ -47,8 +47,8 @@ require_once __DIR__ . '/helpers.php';
             <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-silver-200 pt-8 text-xs text-neutral-400 sm:flex-row">
                 <p><span id="footerCopyrightSymbol" style="cursor:inherit;color:inherit;text-decoration:none;background:transparent;border:none;outline:none;-webkit-tap-highlight-color:transparent;">©</span> <?= date('Y') ?> NAFA iSTORE. Semua hak dilindungi.</p>
                 <div class="flex gap-6">
-                    <a href="#" class="hover:text-ink transition">Syarat & Ketentuan</a>
-                    <a href="#" class="hover:text-ink transition">Kebijakan Privasi</a>
+                    <button type="button" data-legal-modal="terms" class="cursor-pointer hover:text-ink transition">Syarat &amp; Ketentuan</button>
+                    <button type="button" data-legal-modal="privacy" class="cursor-pointer hover:text-ink transition">Kebijakan Privasi</button>
                 </div>
             </div>
         </div>
@@ -101,6 +101,48 @@ require_once __DIR__ . '/helpers.php';
         </div>
     </div>
 
+    <!-- Global Legal Info Modal (Syarat & Ketentuan / Kebijakan Privasi) -->
+    <div
+        id="legalModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="legalModalTitle"
+        class="fixed inset-0 z-[75] hidden items-center justify-center bg-ink/40 p-4 opacity-0 backdrop-blur-[2px] transition-opacity duration-200"
+    >
+        <div
+            id="legalModalBox"
+            class="flex max-h-[85vh] w-full max-w-lg scale-95 flex-col rounded-3xl border border-silver-200 bg-white p-6 shadow-2xl transition-all duration-200 sm:p-7"
+        >
+            <div class="flex items-start justify-between gap-4 border-b border-silver-200 pb-4">
+                <div>
+                    <p id="legalModalEyebrow" class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400">Informasi Resmi</p>
+                    <h3 id="legalModalTitle" class="mt-1 text-lg font-semibold tracking-tight text-ink">Syarat &amp; Ketentuan</h3>
+                </div>
+                <button
+                    id="legalModalCloseBtn"
+                    type="button"
+                    aria-label="Tutup modal informasi"
+                    class="rounded-full border border-silver-200 p-2 text-neutral-500 transition hover:border-ink hover:text-ink"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="legalModalBody" class="mt-4 space-y-3 overflow-y-auto pr-1 text-xs leading-relaxed text-neutral-600 sm:text-sm"></div>
+            <div class="mt-6 flex items-center justify-between gap-3 border-t border-silver-200 pt-4">
+                <a href="<?= base_url('index.php?page=kontak') ?>" class="text-xs font-semibold text-neutral-500 underline-offset-4 hover:text-ink hover:underline">Hubungi Gerai ↗</a>
+                <button
+                    id="legalModalOkBtn"
+                    type="button"
+                    class="rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-95"
+                >
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Global DB Products & Store Profile from PostgreSQL -->
     <?php
     require_once APP_ROOT . '/views/includes/product-model.php';
@@ -136,6 +178,92 @@ require_once __DIR__ . '/helpers.php';
                     window.location.href = <?= json_encode(base_url('index.php?page=login')) ?>;
                 });
             }
+
+            var legalModal = document.getElementById('legalModal');
+            var legalBox = document.getElementById('legalModalBox');
+            var legalEyebrow = document.getElementById('legalModalEyebrow');
+            var legalTitle = document.getElementById('legalModalTitle');
+            var legalBody = document.getElementById('legalModalBody');
+            var legalCloseBtn = document.getElementById('legalModalCloseBtn');
+            var legalOkBtn = document.getElementById('legalModalOkBtn');
+
+            var LEGAL_CONTENT = {
+                terms: {
+                    eyebrow: 'Ketentuan Layanan Pickup In Store',
+                    title: 'Syarat & Ketentuan — NAFA iSTORE',
+                    items: [
+                        ['Jadwal Pengambilan Minimal 6 Jam', 'Reservasi unit harus dilakukan minimal 6 jam sebelum sesi pickup agar staf dapat menyiapkan unit dan kelengkapannya.'],
+                        ['Pembayaran Lunas di Gerai', 'Seluruh transaksi diselesaikan di gerai (Cash, QRIS, Transfer Bank, atau Kartu/EDC) setelah pelanggan melakukan cek fisik dan fungsi unit bersama staf.'],
+                        ['Garansi Unit Baru & Second', 'Unit iPhone Baru bergaransi resmi 1 tahun, sedangkan unit Second memiliki garansi toko sesuai hasil inspeksi pada detail produk.'],
+                        ['Pembatalan & Anti-Order Fiktif', 'Jika berhalangan hadir sesuai sesi, harap konfirmasi admin via WhatsApp sebelum sesi berakhir. Order fiktif atau ketidakhadiran tanpa konfirmasi berisiko masuk daftar pembatasan nomor telepon.']
+                    ]
+                },
+                privacy: {
+                    eyebrow: 'Perlindungan Data Pelanggan',
+                    title: 'Kebijakan Privasi — NAFA iSTORE',
+                    items: [
+                        ['Data yang Dikumpulkan', 'Kami hanya mengumpulkan nama lengkap, nomor WhatsApp aktif, alamat email (bila diisi), dan catatan pesanan saat Anda membuat reservasi pickup.'],
+                        ['Tujuan Penggunaan', 'Data digunakan khusus untuk konfirmasi ketersediaan stok, penerbitan bukti pemesanan resmi, koordinasi jadwal pickup via WhatsApp, dan pencegahan penyalahgunaan transaksi.'],
+                        ['Kerahasiaan Data', 'Informasi pelanggan disimpan secara internal pada sistem NAFA iSTORE dan tidak diperjualbelikan atau dibagikan kepada pihak ketiga di luar keperluan layanan gerai.'],
+                        ['Permintaan Pembaruan Data', 'Anda dapat menghubungi staf gerai melalui halaman Kontak & Lokasi Gerai atau WhatsApp resmi toko untuk koreksi data pesanan Anda.']
+                    ]
+                }
+            };
+
+            function closeLegalModal() {
+                if (!legalModal) return;
+                legalModal.classList.add('opacity-0');
+                if (legalBox) legalBox.classList.add('scale-95');
+                setTimeout(function () {
+                    legalModal.classList.add('hidden');
+                    legalModal.classList.remove('flex');
+                }, 180);
+            }
+
+            function openLegalModal(type) {
+                var data = LEGAL_CONTENT[type];
+                if (!data || !legalModal || !legalBody) return;
+                if (legalEyebrow) legalEyebrow.textContent = data.eyebrow;
+                if (legalTitle) legalTitle.textContent = data.title;
+                legalBody.innerHTML = '';
+                data.items.forEach(function (pair) {
+                    var box = document.createElement('div');
+                    box.className = 'rounded-2xl border border-silver-200 bg-silver-100/70 p-4';
+                    var h = document.createElement('p');
+                    h.className = 'font-semibold text-ink';
+                    h.textContent = pair[0];
+                    var p = document.createElement('p');
+                    p.className = 'mt-1 text-neutral-600';
+                    p.textContent = pair[1];
+                    box.appendChild(h);
+                    box.appendChild(p);
+                    legalBody.appendChild(box);
+                });
+                legalModal.classList.remove('hidden');
+                legalModal.classList.add('flex');
+                requestAnimationFrame(function () {
+                    legalModal.classList.remove('opacity-0');
+                    if (legalBox) legalBox.classList.remove('scale-95');
+                });
+            }
+
+            document.querySelectorAll('[data-legal-modal]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    openLegalModal(btn.getAttribute('data-legal-modal'));
+                });
+            });
+            if (legalCloseBtn) legalCloseBtn.addEventListener('click', closeLegalModal);
+            if (legalOkBtn) legalOkBtn.addEventListener('click', closeLegalModal);
+            if (legalModal) {
+                legalModal.addEventListener('click', function (e) {
+                    if (e.target === legalModal) closeLegalModal();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && legalModal && !legalModal.classList.contains('hidden')) {
+                    closeLegalModal();
+                }
+            });
         })();
     </script>
 
