@@ -10,7 +10,14 @@ require_once dirname(__DIR__, 2) . '/config/app.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once __DIR__ . '/helpers.php';
 
+function is_production_environment(): bool {
+    return defined('APP_ENV') && strtolower((string)APP_ENV) === 'production';
+}
+
 function default_fallback_users(): array {
+    if (is_production_environment()) {
+        return [];
+    }
     return [
         [
             'id' => 1,
@@ -43,10 +50,10 @@ function get_all_users(): array {
         try {
             $stmt = $db->query("SELECT id, nama_lengkap, email, no_whatsapp, role, COALESCE(must_change_password, FALSE) AS must_change_password, created_at FROM users WHERE role IN ('super_admin', 'admin') ORDER BY id ASC");
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            if ($rows && count($rows) > 0) return $rows;
+            return is_array($rows) ? $rows : [];
         } catch (\Throwable $e) {}
     }
-    return default_fallback_users();
+    return is_production_environment() ? [] : default_fallback_users();
 }
 
 function get_admin_users(): array {
@@ -75,8 +82,12 @@ function find_user_by_id($id): ?array {
             $stmt = $db->prepare("SELECT * FROM users WHERE id = :id AND role IN ('super_admin', 'admin') LIMIT 1");
             $stmt->execute(['id' => (int)$id]);
             $u = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($u) return $u;
+            return $u ?: null;
         } catch (\Throwable $e) {}
+    }
+
+    if (is_production_environment()) {
+        return null;
     }
 
     $users = default_fallback_users();
@@ -98,19 +109,17 @@ function find_user_by_login(string $input): ?array {
             $stmt = $db->prepare("SELECT * FROM users WHERE (LOWER(email) = :input OR no_whatsapp = :inputRaw) AND role IN ('super_admin', 'admin') LIMIT 1");
             $stmt->execute(['input' => $inputLower, 'inputRaw' => $inputTrim]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($user) return $user;
+            return $user ?: null;
         } catch (\Throwable $e) {}
+    }
+
+    if (is_production_environment()) {
+        return null;
     }
 
     $users = default_fallback_users();
     foreach ($users as $u) {
         if (strtolower($u['email']) === $inputLower || $u['no_whatsapp'] === $inputTrim) {
-            return $u;
-        }
-        if ($inputLower === 'superadmin' && $u['role'] === 'super_admin') {
-            return $u;
-        }
-        if ($inputLower === 'admin' && $u['role'] === 'admin') {
             return $u;
         }
     }
@@ -323,9 +332,11 @@ function verify_user_password(array $user, string $password): bool {
         return true;
     }
 
-    $legacySeedHash = '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC';
-    if ($hash === '' || $hash === $legacySeedHash) {
-        return in_array($password, ['admin123', 'password', 'admin'], true);
+    if (!is_production_environment()) {
+        $legacySeedHash = '$2y$10$F2AoQenk2qs4rszBcMp46upLMY54uuBBIKl.N9PZv0FKOlMAYnwIC';
+        if ($hash === $legacySeedHash) {
+            return in_array($password, ['admin123', 'password', 'admin'], true);
+        }
     }
 
     return false;

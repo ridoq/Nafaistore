@@ -23,6 +23,25 @@ class AuthController {
         require APP_ROOT . '/views/auth/login.php';
     }
 
+    private function isSafeInternalRedirect(string $target): bool {
+        $target = trim($target);
+        if ($target === '' || preg_match('/[\r\n\0\\\\]/', $target) || str_starts_with($target, '//')) {
+            return false;
+        }
+        $parts = parse_url($target);
+        if (!is_array($parts)) {
+            return false;
+        }
+        if (isset($parts['scheme']) || isset($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+            return false;
+        }
+        $path = $parts['path'] ?? '';
+        if ($path === '' || !str_starts_with($path, '/')) {
+            return false;
+        }
+        return (str_contains($path, '/views/') || str_contains($path, '/admin/'));
+    }
+
     /**
      * Memproses otentikasi login
      */
@@ -44,6 +63,10 @@ class AuthController {
             $is_valid = verify_user_password($user, $password);
 
             if ($is_valid) {
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                 $_SESSION['user_id']    = $user['id'];
                 $_SESSION['user_nama']  = $user['nama_lengkap'];
                 $_SESSION['user_email'] = $user['email'];
@@ -55,9 +78,9 @@ class AuthController {
                     exit;
                 }
 
-                $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '';
-                if (!empty($redirect) && (strpos($redirect, 'admin') !== false || strpos($redirect, 'views') !== false)) {
-                    header('Location: ' . $redirect);
+                $redirect = (string)($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+                if ($this->isSafeInternalRedirect($redirect)) {
+                    header('Location: ' . trim($redirect));
                 } else {
                     header('Location: ' . base_url('views/admin/index.php'));
                 }
