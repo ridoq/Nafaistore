@@ -4,16 +4,27 @@ require_once APP_ROOT . '/views/includes/helpers.php';
 require_once APP_ROOT . '/views/includes/product-model.php';
 require_once APP_ROOT . '/views/includes/store-profile-model.php';
 
-$reqId = $_GET['id'] ?? '';
+$reqId = trim((string)($_GET['id'] ?? ''));
 $targetProduct = null;
+$hasExplicitInvalidId = false;
+$allDbProducts = get_public_db_products();
+
 if ($reqId !== '') {
-    $targetProduct = get_db_product_by_id($reqId);
-}
-if (!$targetProduct) {
-    $allDbProducts = get_public_db_products();
-    if (!empty($allDbProducts)) {
-        $targetProduct = $allDbProducts[0];
+    $reqLower = strtolower($reqId);
+    foreach ($allDbProducts as $pub) {
+        $pId = strtolower(trim((string)($pub['id'] ?? '')));
+        $prodId = strtolower(trim((string)($pub['product_id'] ?? '')));
+        $usedId = strtolower(trim((string)($pub['used_id'] ?? '')));
+        if ($pId === $reqLower || $prodId === $reqLower || (($pub['condition'] ?? '') === 'Second' && $usedId === $reqLower)) {
+            $targetProduct = $pub;
+            break;
+        }
     }
+    if (!$targetProduct) {
+        $hasExplicitInvalidId = true;
+    }
+} elseif (!empty($allDbProducts)) {
+    $targetProduct = $allDbProducts[0];
 }
 $store_profile = get_store_profile();
 
@@ -33,15 +44,20 @@ require_once APP_ROOT . '/views/includes/navbar.php';
       <span class="text-ink">Checkout</span>
     </nav>
 
-    <!-- Produk tidak terpilih -->
-    <div id="noProduct" class="hidden mt-12 rounded-4xl border border-silver-200 bg-silver-100 p-16 text-center">
-      <p class="text-4xl">🛒</p>
-      <h2 class="mt-4 text-lg font-semibold">Belum ada produk yang dipilih</h2>
-      <p class="mt-2 text-sm text-neutral-500">Pilih dulu iPhone yang kamu mau dari katalog ya.</p>
-      <a href="<?= base_url('index.php?page=katalog') ?>" class="mt-6 inline-block rounded-full bg-ink px-8 py-3.5 text-sm font-semibold text-white">Ke Katalog</a>
+    <!-- Produk tidak terpilih / tidak ditemukan -->
+    <div id="noProduct" class="<?= $targetProduct ? 'hidden' : '' ?> mt-12 rounded-4xl border border-silver-200 bg-silver-100 p-12 text-center sm:p-16">
+      <p class="text-4xl"><?= $hasExplicitInvalidId ? '🔍' : '🛒' ?></p>
+      <h2 class="mt-4 text-lg font-semibold text-ink"><?= $hasExplicitInvalidId ? 'Produk tidak ditemukan atau sudah tidak tersedia' : 'Belum ada produk yang dipilih' ?></h2>
+      <p class="mx-auto mt-2 max-w-md text-sm text-neutral-500">
+        <?= $hasExplicitInvalidId ? 'Unit atau model yang Anda tuju mungkin sudah dipesan, terjual, atau tidak tersedia di katalog saat ini.' : 'Pilih dulu iPhone yang kamu mau dari katalog ya.' ?>
+      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="<?= base_url('index.php?page=katalog') ?>" class="inline-block rounded-full bg-ink px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-800">Ke Katalog</a>
+        <a href="<?= base_url('index.php?page=iphone-second') ?>" class="inline-block rounded-full border border-silver-300 bg-white px-7 py-3.5 text-sm font-semibold text-ink transition hover:border-ink">Lihat iPhone Second</a>
+      </div>
     </div>
 
-    <div id="checkoutWrap" class="mt-10 grid items-start gap-8 lg:grid-cols-5">
+    <div id="checkoutWrap" class="<?= $targetProduct ? '' : 'hidden' ?> mt-10 grid items-start gap-8 lg:grid-cols-5">
 
       <!-- ═══ KOLOM KIRI: Form + metode ═══ -->
       <div id="formSection" class="lg:col-span-3">
@@ -339,6 +355,7 @@ $extra_scripts = '<script>'
                . 'window.__ORDER_ENDPOINT__ = ' . json_encode(base_url('controllers/OrderController.php?action=create_order')) . ';'
                . 'window.__CHECK_CUSTOMER_ENDPOINT__ = ' . json_encode(base_url('controllers/OrderController.php?action=check_customer')) . ';'
                . 'window.__CSRF_TOKEN__ = ' . json_encode(csrf_token(), JSON_UNESCAPED_SLASHES) . ';'
+               . 'window.__CHECKOUT_INVALID_ID__ = ' . ($hasExplicitInvalidId ? 'true' : 'false') . ';'
                . 'window.INITIAL_PRODUCT = ' . json_for_js($targetProduct) . ';'
                . 'window.INITIAL_PRODUCTS = ' . json_for_js(get_public_db_products()) . ';'
                . '</script>'

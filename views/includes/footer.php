@@ -45,10 +45,11 @@ require_once __DIR__ . '/helpers.php';
                 </div>
             </div>
             <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-silver-200 pt-8 text-xs text-neutral-400 sm:flex-row">
-                <p><span id="footerCopyrightSymbol" style="cursor:inherit;color:inherit;text-decoration:none;background:transparent;border:none;outline:none;-webkit-tap-highlight-color:transparent;">©</span> <?= date('Y') ?> NAFA iSTORE. Semua hak dilindungi.</p>
-                <div class="flex gap-6">
+                <p>&copy; <?= date('Y') ?> NAFA iSTORE. Semua hak dilindungi.</p>
+                <div class="flex flex-wrap items-center justify-center gap-6">
                     <button type="button" data-legal-modal="terms" class="cursor-pointer hover:text-ink transition">Syarat &amp; Ketentuan</button>
                     <button type="button" data-legal-modal="privacy" class="cursor-pointer hover:text-ink transition">Kebijakan Privasi</button>
+                    <a href="<?= base_url('index.php?page=login') ?>" class="hover:text-ink transition">Portal Staf</a>
                 </div>
             </div>
         </div>
@@ -172,13 +173,6 @@ require_once __DIR__ . '/helpers.php';
     <script src="<?= asset_v('js/components/custom-select.js') ?>"></script>
     <script>
         (function () {
-            var el = document.getElementById('footerCopyrightSymbol');
-            if (el) {
-                el.addEventListener('click', function () {
-                    window.location.href = <?= json_encode(base_url('index.php?page=login')) ?>;
-                });
-            }
-
             var legalModal = document.getElementById('legalModal');
             var legalBox = document.getElementById('legalModalBox');
             var legalEyebrow = document.getElementById('legalModalEyebrow');

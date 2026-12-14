@@ -4,14 +4,17 @@
    ============================================================ */
 
 const params = new URLSearchParams(location.search);
-const paramId = params.get("id");
+const paramId = (params.get("id") || "").trim();
+const hasExplicitInvalidId = Boolean(typeof window !== "undefined" && window.__CHECKOUT_INVALID_ID__);
 
-let product = (typeof window !== "undefined" && window.INITIAL_PRODUCT)
-  ? window.INITIAL_PRODUCT
-  : (typeof findProduct === "function" ? findProduct(paramId) : null);
+let product = hasExplicitInvalidId
+  ? null
+  : ((typeof window !== "undefined" && window.INITIAL_PRODUCT)
+      ? window.INITIAL_PRODUCT
+      : (typeof findProduct === "function" ? findProduct(paramId) : null));
 
-// Default ke produk pertama jika dibuka tanpa parameter ?id=...
-if (!product && (!paramId || paramId === "undefined")) {
+// Default ke produk pertama hanya jika dibuka tanpa parameter ?id=...
+if (!hasExplicitInvalidId && !product && (!paramId || paramId === "undefined")) {
   if (typeof window !== "undefined" && Array.isArray(window.INITIAL_PRODUCTS) && window.INITIAL_PRODUCTS.length > 0) {
     product = window.INITIAL_PRODUCTS[0];
   } else if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS) && PRODUCTS.length > 0) {
@@ -20,7 +23,7 @@ if (!product && (!paramId || paramId === "undefined")) {
 }
 
 // Fallback fetch dari endpoint database jika INITIAL_PRODUCT belum tersedia
-if (!product && typeof getAppUrl === "function") {
+if (!hasExplicitInvalidId && !product && typeof getAppUrl === "function") {
   fetch(getAppUrl(`controllers/ProductController.php?action=get_product&id=${encodeURIComponent(paramId || "")}`))
     .then(r => r.json())
     .then(d => {
@@ -895,6 +898,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 window.addEventListener("productsLoaded", () => {
+  if (hasExplicitInvalidId) {
+    product = null;
+    initCheckout();
+    return;
+  }
   const p = (typeof window !== "undefined" && window.INITIAL_PRODUCT)
     ? window.INITIAL_PRODUCT
     : (typeof findProduct === "function" ? findProduct(params.get("id")) : null);
