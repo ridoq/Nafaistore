@@ -128,35 +128,192 @@ function sanitize($input) {
     return htmlspecialchars(trim((string)$input), ENT_QUOTES, 'UTF-8');
 }
 
+defined('MAX_IMAGE_UPLOAD_BYTES') || define('MAX_IMAGE_UPLOAD_BYTES', 2 * 1024 * 1024);
+
 /**
- * Helper untuk upload file gambar produk secara aman & seragam
- * @param array $fileArray $_FILES['key']
+ * Daftar folder upload gambar yang dikelola oleh CRUD aplikasi.
+ */
+function get_managed_upload_subdirs(): array {
+    return [
+        'assets/img/productNew',
+        'assets/img/productSecond',
+        'assets/img/blog',
+    ];
+}
+
+/**
+ * Cek apakah path relatif termasuk file upload CRUD yang aman untuk dibersihkan.
+ */
+function is_managed_upload_path(?string $relPath): bool {
+    $raw = trim((string)$relPath);
+    if ($raw === '' || str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://') || str_starts_with($raw, '//')) {
+        return false;
+    }
+
+    $normalized = ltrim(str_replace('\\', '/', $raw), '/');
+    if (str_contains($normalized, '..') || str_contains($normalized, "\0")) {
+        return false;
+    }
+
+    foreach (get_managed_upload_subdirs() as $dir) {
+        if (str_starts_with($normalized, $dir . '/')) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Menghapus file fisik gambar upload lama apabila tidak lagi direferensikan oleh tabel mana pun.
+ */
+function delete_unused_uploaded_image(?PDO $pdo, ?string $relPath): bool {
+    if (!is_managed_upload_path($relPath)) {
+        return false;
+    }
+
+    $normalized = ltrim(str_replace('\\', '/', trim((string)$relPath)), '/');
+    $webRoot = defined('APP_ROOT') ? APP_ROOT : realpath(dirname(__DIR__, 2));
+    $targetFile = $webRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $normalized);
+
+    $realFile = realpath($targetFile);
+    if ($realFile === false || !is_file($realFile)) {
+        return false;
+    }
+
+    // Pastikan realpath file benar-benar berada di dalam salah satu direktori upload yang diizinkan
+    $insideManagedDir = false;
+    foreach (get_managed_upload_subdirs() as $dir) {
+        $dirPath = realpath($webRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $dir));
+        if ($dirPath !== false && str_starts_with($realFile, $dirPath . DIRECTORY_SEPARATOR)) {
+            $insideManagedDir = true;
+            break;
+        }
+    }
+    if (!$insideManagedDir) {
+        return false;
+    }
+
+    // Jangan hapus jika masih ada baris database yang memakai path file ini
+    if ($pdo instanceof PDO) {
+        try {
+            $candidates = [$normalized, '/' . $normalized];
+            $stmtRef = $pdo->prepare("
+                SELECT (
+                    (SELECT COUNT(*) FROM products WHERE thumbnail_image IN (?, ?)) +
+                    (SELECT COUNT(*) FROM product_variants WHERE variant_image IN (?, ?)) +
+                    (SELECT COUNT(*) FROM used_products WHERE img_depan IN (?, ?) OR img_belakang IN (?, ?) OR img_sisi IN (?, ?) OR img_port IN (?, ?) OR img_battery IN (?, ?)) +
+                    (SELECT COUNT(*) FROM blog_posts WHERE cover_image IN (?, ?))
+                ) AS total_refs
+            ");
+            $params = array_merge(
+                $candidates,
+                $candidates,
+                $candidates, $candidates, $candidates, $candidates, $candidates,
+                $candidates
+            );
+            $stmtRef->execute($params);
+            if ((int)$stmtRef->fetchColumn() > 0) {
+                return false;
+            }
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    return @unlink($realFile);
+}
+
+/**
+ * Helper untuk upload file gambar produk/blog secara aman & seragam (validasi ukuran, ekstensi, MIME finfo, & header gambar)
+ * @param array|null $fileArray $_FILES['key']
  * @param string $targetSubdir Folder tujuan relatif dari web root
  * @param string|null $fallbackPath Path gambar default / lama jika tidak ada file baru diunggah
- * @return string Path relatif untuk disimpan ke JSON / Database (cth: 'assets/img/productNew/nama-file.webp')
+ * @param string|null $errorMsg Output parameter pesan error bila file yg dipilih tidak valid
+ * @return string Path relatif untuk disimpan ke Database (cth: 'assets/img/productNew/nama-file.webp')
  */
-function handle_image_upload($fileArray, $targetSubdir = 'assets/img/productNew', $fallbackPath = null) {
+function handle_image_upload($fileArray, $targetSubdir = 'assets/img/productNew', $fallbackPath = null, ?string &$errorMsg = null) {
+    $errorMsg = null;
+
     // Lindungi folder asset tetap agar tidak pernah dipakai untuk upload CRUD
     $normalizedSubdir = trim(str_replace('\\', '/', $targetSubdir), '/');
-    if ($normalizedSubdir === 'assets/img/AsetProdukBaru') {
+    if ($normalizedSubdir === 'assets/img/AsetProdukBaru' || !in_array($normalizedSubdir, get_managed_upload_subdirs(), true)) {
         $normalizedSubdir = 'assets/img/productNew';
     }
     $targetSubdir = $normalizedSubdir;
 
-    if (empty($fileArray) || !is_array($fileArray) || ($fileArray['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+    if (empty($fileArray) || !is_array($fileArray)) {
+        return $fallbackPath ?: '';
+    }
+
+    $uploadError = $fileArray['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($uploadError === UPLOAD_ERR_NO_FILE) {
+        return $fallbackPath ?: '';
+    }
+
+    if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+        $errorMsg = 'Ukuran file gambar melebihi batas maksimal 2 MB.';
+        return $fallbackPath ?: '';
+    }
+
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        $errorMsg = 'Gagal mengunggah file gambar (kode error: ' . (int)$uploadError . ').';
         return $fallbackPath ?: '';
     }
 
     $tmpPath = $fileArray['tmp_name'] ?? '';
     $originalName = $fileArray['name'] ?? '';
+    $fileSize = (int)($fileArray['size'] ?? 0);
+
     if (empty($tmpPath) || !is_uploaded_file($tmpPath)) {
+        $errorMsg = 'Sumber file upload tidak valid.';
+        return $fallbackPath ?: '';
+    }
+
+    if ($fileSize <= 0 || $fileSize > MAX_IMAGE_UPLOAD_BYTES) {
+        $errorMsg = 'Ukuran file gambar maksimal 2 MB.';
         return $fallbackPath ?: '';
     }
 
     $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
     $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
     if (!in_array($ext, $allowedExts, true)) {
+        $errorMsg = 'Format file harus JPG, JPEG, PNG, WEBP, atau AVIF.';
         return $fallbackPath ?: '';
+    }
+
+    // Validasi MIME type sesungguhnya via finfo (jika tersedia)
+    $allowedMimeMap = [
+        'jpg'  => ['image/jpeg'],
+        'jpeg' => ['image/jpeg'],
+        'png'  => ['image/png'],
+        'webp' => ['image/webp'],
+        'avif' => ['image/avif'],
+    ];
+
+    if (function_exists('finfo_open')) {
+        $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+        $detectedMime = $finfo ? @finfo_file($finfo, $tmpPath) : false;
+        if ($finfo) @finfo_close($finfo);
+        if (!$detectedMime || !in_array($detectedMime, $allowedMimeMap[$ext] ?? [], true)) {
+            $errorMsg = 'Isi file bukan gambar ' . strtoupper($ext) . ' yang valid.';
+            return $fallbackPath ?: '';
+        }
+    }
+
+    // Validasi struktur header piksel gambar dengan getimagesize()
+    $imgInfo = @getimagesize($tmpPath);
+    $expectedImgTypes = [
+        'jpg'  => [IMAGETYPE_JPEG],
+        'jpeg' => [IMAGETYPE_JPEG],
+        'png'  => [IMAGETYPE_PNG],
+        'webp' => [IMAGETYPE_WEBP],
+        'avif' => defined('IMAGETYPE_AVIF') ? [IMAGETYPE_AVIF] : [],
+    ];
+    if ($ext !== 'avif' || defined('IMAGETYPE_AVIF')) {
+        if ($imgInfo === false || empty($imgInfo[0]) || empty($imgInfo[1]) || !in_array($imgInfo[2] ?? 0, $expectedImgTypes[$ext] ?? [], true)) {
+            $errorMsg = 'File yang diunggah rusak atau bukan gambar yang sah.';
+            return $fallbackPath ?: '';
+        }
     }
 
     $baseName = pathinfo($originalName, PATHINFO_FILENAME);
@@ -176,13 +333,15 @@ function handle_image_upload($fileArray, $targetSubdir = 'assets/img/productNew'
         return trim($targetSubdir, '/\\') . '/' . $uniqueName;
     }
 
+    $errorMsg = 'Gagal menyimpan file gambar ke direktori tujuan.';
     return $fallbackPath ?: '';
 }
 
 /**
  * Helper untuk upload file gambar dari input array (e.g. $_FILES['colors_files'])
  */
-function handle_array_image_upload($fileArray, $index, $targetSubdir = 'assets/img/productNew', $fallbackPath = null) {
+function handle_array_image_upload($fileArray, $index, $targetSubdir = 'assets/img/productNew', $fallbackPath = null, ?string &$errorMsg = null) {
+    $errorMsg = null;
     if (empty($fileArray) || !is_array($fileArray) || !isset($fileArray['name'][$index])) {
         return $fallbackPath ?: '';
     }
@@ -195,7 +354,7 @@ function handle_array_image_upload($fileArray, $index, $targetSubdir = 'assets/i
         'size' => $fileArray['size'][$index] ?? 0,
     ];
 
-    return handle_image_upload($single, $targetSubdir, $fallbackPath);
+    return handle_image_upload($single, $targetSubdir, $fallbackPath, $errorMsg);
 }
 
 /**

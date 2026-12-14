@@ -81,11 +81,14 @@ class BlogController {
 
         // Upload thumbnail jika ada file baru
         $coverImage = '';
-        if (!empty($_FILES['thumbnail_file']['name'])) {
-            $uploaded = handle_image_upload($_FILES['thumbnail_file'], 'assets/img/blog');
-            if ($uploaded) {
-                $coverImage = $uploaded;
-            }
+        $uploadErr = null;
+        $uploaded = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/blog', null, $uploadErr);
+        if ($uploadErr !== null) {
+            header('Location: ' . base_url('views/admin/blog/tambah.php?error=' . rawurlencode($uploadErr)));
+            exit;
+        }
+        if ($uploaded !== '') {
+            $coverImage = $uploaded;
         }
 
         if (empty($coverImage) && !empty($_POST['cover_image_url'])) {
@@ -151,11 +154,14 @@ class BlogController {
         }
 
         $coverImage = trim($_POST['existing_thumbnail'] ?? '');
-        if (!empty($_FILES['thumbnail_file']['name'])) {
-            $uploaded = handle_image_upload($_FILES['thumbnail_file'], 'assets/img/blog');
-            if ($uploaded) {
-                $coverImage = $uploaded;
-            }
+        $uploadErr = null;
+        $uploaded = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/blog', null, $uploadErr);
+        if ($uploadErr !== null) {
+            header('Location: ' . base_url('views/admin/blog/edit.php?id=' . $id . '&error=' . rawurlencode($uploadErr)));
+            exit;
+        }
+        if ($uploaded !== '') {
+            $coverImage = $uploaded;
         }
 
         if (empty($coverImage) && !empty($_POST['cover_image_url'])) {

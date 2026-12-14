@@ -135,10 +135,17 @@ class ProductController {
             $name = trim($_POST['name'] ?? '');
             $cat = trim($_POST['cat'] ?? 'Standard / Base Model');
             $tokopediaUrl = trim($_POST['tokopedia_url'] ?? '');
+            $newUploads = [];
+            $uploadErr = null;
             $thumbnailImage = trim($_POST['thumbnail_image'] ?? $_POST['existing_thumbnail_image'] ?? '');
-            $uploadedThumb = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/productNew');
+            $uploadedThumb = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/productNew', null, $uploadErr);
+            if ($uploadErr !== null) {
+                header('Location: ' . base_url('views/admin/produk/tambah-baru.php?error=' . rawurlencode($uploadErr)));
+                exit;
+            }
             if ($uploadedThumb !== '') {
                 $thumbnailImage = $uploadedThumb;
+                $newUploads[] = $uploadedThumb;
             } elseif (empty($thumbnailImage)) {
                 $thumbnailImage = 'assets/img/AsetProdukBaru/iphone-16-pro-max-desert-titanium.webp';
             }
@@ -158,7 +165,16 @@ class ProductController {
                 $cName = trim($colName);
                 if ($cName === '') continue;
                 $colors[] = $cName;
-                $uploadedCol = handle_array_image_upload($_FILES['color_files'] ?? null, $i, 'assets/img/productNew');
+                $colErr = null;
+                $uploadedCol = handle_array_image_upload($_FILES['color_files'] ?? null, $i, 'assets/img/productNew', null, $colErr);
+                if ($colErr !== null) {
+                    $this->cleanupAbortedUploads($newUploads);
+                    header('Location: ' . base_url('views/admin/produk/tambah-baru.php?error=' . rawurlencode($colErr)));
+                    exit;
+                }
+                if ($uploadedCol !== '') {
+                    $newUploads[] = $uploadedCol;
+                }
                 $img = $uploadedCol ?: (trim($rawColorImages[$i] ?? '') ?: $thumbnailImage);
                 $colorImages[$cName] = $img;
                 $colorStock[$cName] = 0;
@@ -257,26 +273,13 @@ class ProductController {
             $battery_health = trim($_POST['battery_health'] ?? '90%');
             $kelengkapan = trim($_POST['kelengkapan'] ?? 'Fullset Box + Cable');
 
-            $angle_depan = trim($_POST['angle_depan'] ?? '');
-            $angle_belakang = trim($_POST['angle_belakang'] ?? '');
-            $angle_sisi = trim($_POST['angle_sisi'] ?? '');
-            $angle_port = trim($_POST['angle_port'] ?? '');
-            $angle_battery = trim($_POST['angle_battery'] ?? '');
-
-            $up_depan = handle_image_upload($_FILES['angle_depan_file'] ?? null, 'assets/img/productSecond');
-            if ($up_depan !== '') $angle_depan = $up_depan;
-
-            $up_belakang = handle_image_upload($_FILES['angle_belakang_file'] ?? null, 'assets/img/productSecond');
-            if ($up_belakang !== '') $angle_belakang = $up_belakang;
-
-            $up_sisi = handle_image_upload($_FILES['angle_sisi_file'] ?? null, 'assets/img/productSecond');
-            if ($up_sisi !== '') $angle_sisi = $up_sisi;
-
-            $up_port = handle_image_upload($_FILES['angle_port_file'] ?? null, 'assets/img/productSecond');
-            if ($up_port !== '') $angle_port = $up_port;
-
-            $up_batt = handle_image_upload($_FILES['angle_battery_file'] ?? null, 'assets/img/productSecond');
-            if ($up_batt !== '') $angle_battery = $up_batt;
+            $angles = $this->uploadSecondAngleImages('views/admin/produk/tambah-second.php?error=');
+            $angle_depan = $angles['values']['angle_depan'];
+            $angle_belakang = $angles['values']['angle_belakang'];
+            $angle_sisi = $angles['values']['angle_sisi'];
+            $angle_port = $angles['values']['angle_port'];
+            $angle_battery = $angles['values']['angle_battery'];
+            $newSecondUploads = $angles['uploads'];
 
             $mainImg = $angle_depan ?: 'assets/img/AsetProdukBaru/iphone-14-blue.webp';
 
@@ -341,6 +344,8 @@ class ProductController {
                     'img_port' => $angle_port,
                     'img_battery' => $angle_battery,
                 ]);
+            } else {
+                $this->cleanupAbortedUploads($newSecondUploads);
             }
 
             header('Location: ' . base_url('views/admin/produk/second.php?msg=created'));
@@ -356,10 +361,17 @@ class ProductController {
             $spec = trim($_POST['spec'] ?? '');
             $desc = trim($_POST['desc'] ?? '');
             $tokopediaUrl = trim($_POST['tokopedia_url'] ?? '');
+            $newUploads = [];
+            $uploadErr = null;
             $thumbnailImage = trim($_POST['thumbnail_image'] ?? '');
-            $up_thumb = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/productNew');
+            $up_thumb = handle_image_upload($_FILES['thumbnail_file'] ?? null, 'assets/img/productNew', null, $uploadErr);
+            if ($uploadErr !== null) {
+                header('Location: ' . base_url('views/admin/produk/edit.php?id=' . rawurlencode((string)$id) . '&error=' . rawurlencode($uploadErr)));
+                exit;
+            }
             if ($up_thumb !== '') {
                 $thumbnailImage = $up_thumb;
+                $newUploads[] = $up_thumb;
             } elseif ($thumbnailImage === '' && !empty($_POST['existing_thumbnail_image'])) {
                 $thumbnailImage = trim($_POST['existing_thumbnail_image']);
             }
@@ -424,8 +436,15 @@ class ProductController {
                             $cName = trim($c);
                             if ($cName === '') continue;
                             $colors[] = $cName;
-                            $upColor = handle_array_image_upload($_FILES['color_files'] ?? null, $i, 'assets/img/productNew');
+                            $colErr = null;
+                            $upColor = handle_array_image_upload($_FILES['color_files'] ?? null, $i, 'assets/img/productNew', null, $colErr);
+                            if ($colErr !== null) {
+                                $this->cleanupAbortedUploads($newUploads);
+                                header('Location: ' . base_url('views/admin/produk/edit.php?id=' . rawurlencode((string)$id) . '&error=' . rawurlencode($colErr)));
+                                exit;
+                            }
                             if ($upColor !== '') {
+                                $newUploads[] = $upColor;
                                 $colorImages[$cName] = $upColor;
                             } elseif (!empty($rawExistingImages[$i])) {
                                 $colorImages[$cName] = trim($rawExistingImages[$i]);
@@ -503,26 +522,12 @@ class ProductController {
             $battery_health = trim($_POST['battery_health'] ?? '');
             $kelengkapan = trim($_POST['kelengkapan'] ?? '');
 
-            $angle_depan = trim($_POST['angle_depan'] ?? '');
-            $angle_belakang = trim($_POST['angle_belakang'] ?? '');
-            $angle_sisi = trim($_POST['angle_sisi'] ?? '');
-            $angle_port = trim($_POST['angle_port'] ?? '');
-            $angle_battery = trim($_POST['angle_battery'] ?? '');
-
-            $up_depan = handle_image_upload($_FILES['angle_depan_file'] ?? null, 'assets/img/productSecond');
-            if ($up_depan !== '') $angle_depan = $up_depan;
-
-            $up_belakang = handle_image_upload($_FILES['angle_belakang_file'] ?? null, 'assets/img/productSecond');
-            if ($up_belakang !== '') $angle_belakang = $up_belakang;
-
-            $up_sisi = handle_image_upload($_FILES['angle_sisi_file'] ?? null, 'assets/img/productSecond');
-            if ($up_sisi !== '') $angle_sisi = $up_sisi;
-
-            $up_port = handle_image_upload($_FILES['angle_port_file'] ?? null, 'assets/img/productSecond');
-            if ($up_port !== '') $angle_port = $up_port;
-
-            $up_batt = handle_image_upload($_FILES['angle_battery_file'] ?? null, 'assets/img/productSecond');
-            if ($up_batt !== '') $angle_battery = $up_batt;
+            $angles = $this->uploadSecondAngleImages('views/admin/produk/edit-second.php?id=' . rawurlencode((string)$id) . '&error=');
+            $angle_depan = $angles['values']['angle_depan'];
+            $angle_belakang = $angles['values']['angle_belakang'];
+            $angle_sisi = $angles['values']['angle_sisi'];
+            $angle_port = $angles['values']['angle_port'];
+            $angle_battery = $angles['values']['angle_battery'];
 
             foreach ($products as &$p) {
                 if (($p['id'] ?? '') === $id) {
@@ -611,6 +616,47 @@ class ProductController {
         exit;
     }
 
+    private function cleanupAbortedUploads(array $paths): void {
+        $root = dirname(__DIR__);
+        foreach ($paths as $relPath) {
+            $rel = ltrim((string)$relPath, '/');
+            if ($rel !== '' && function_exists('is_managed_upload_path') && is_managed_upload_path($rel)) {
+                $full = $root . '/' . $rel;
+                if (is_file($full)) {
+                    @unlink($full);
+                }
+            }
+        }
+    }
+
+    private function uploadSecondAngleImages(string $errorRedirect): array {
+        $angleInputs = [
+            'angle_depan'    => 'angle_depan_file',
+            'angle_belakang' => 'angle_belakang_file',
+            'angle_sisi'     => 'angle_sisi_file',
+            'angle_port'     => 'angle_port_file',
+            'angle_battery'  => 'angle_battery_file',
+        ];
+        $values = [];
+        $newUploads = [];
+        foreach ($angleInputs as $postKey => $fileKey) {
+            $value = trim($_POST[$postKey] ?? '');
+            $uploadErr = null;
+            $uploaded = handle_image_upload($_FILES[$fileKey] ?? null, 'assets/img/productSecond', null, $uploadErr);
+            if ($uploadErr !== null) {
+                $this->cleanupAbortedUploads($newUploads);
+                header('Location: ' . base_url($errorRedirect . rawurlencode($uploadErr)));
+                exit;
+            }
+            if ($uploaded !== '') {
+                $value = $uploaded;
+                $newUploads[] = $uploaded;
+            }
+            $values[$postKey] = $value;
+        }
+        return ['values' => $values, 'uploads' => $newUploads];
+    }
+
     /**
      * Memproses aksi CRUD varian produk (AJAX)
      */
@@ -628,7 +674,13 @@ class ProductController {
         $storage = trim($_POST['storage'] ?? '');
         $color = trim($_POST['color'] ?? '');
         $image = trim($_POST['image'] ?? '');
-        $uploadedVariant = handle_image_upload($_FILES['variant_file'] ?? null, 'assets/img/productNew');
+        $uploadErr = null;
+        $uploadedVariant = handle_image_upload($_FILES['variant_file'] ?? null, 'assets/img/productNew', null, $uploadErr);
+        if ($uploadErr !== null) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'msg' => $uploadErr], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
         if ($uploadedVariant !== '') {
             $image = $uploadedVariant;
         }
@@ -639,6 +691,7 @@ class ProductController {
         $variant_id = max(0, (int)($_POST['variant_id'] ?? 0));
 
         if ($id === '' || !in_array($action, ['create', 'update', 'delete'], true) || $storage === '' || $color === '' || ($action !== 'delete' && $price < 1)) {
+            $this->cleanupAbortedUploads([$uploadedVariant]);
             http_response_code(422);
             echo json_encode(['ok' => false, 'msg' => 'Data varian belum lengkap atau tidak valid.']);
             exit;
@@ -646,6 +699,7 @@ class ProductController {
 
         $product = get_db_product_by_id($id);
         if (!$product || ($product['condition'] ?? 'Baru') !== 'Baru') {
+            $this->cleanupAbortedUploads([$uploadedVariant]);
             http_response_code(404);
             echo json_encode(['ok' => false, 'msg' => 'Produk tidak ditemukan.']);
             exit;
@@ -654,6 +708,7 @@ class ProductController {
         // Simpan langsung ke PostgreSQL database "PBL"
         $res = db_update_variant($id, $action, $storage, $color, $price, $stock, $image, $old_storage, $old_color, $variant_id);
         if (empty($res['ok'])) {
+            $this->cleanupAbortedUploads([$uploadedVariant]);
             http_response_code(422);
         }
 

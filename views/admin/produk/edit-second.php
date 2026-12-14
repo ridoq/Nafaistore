@@ -96,6 +96,18 @@ if (empty($color_name)) $color_name = 'Space Grey';
                     </a>
                 </div>
 
+                <?php if (!empty($_GET['error'])): ?>
+                <div class="mb-6 flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-2xs">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-4 w-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                        <span class="font-medium"><?= htmlspecialchars(trim((string)$_GET['error'])) ?></span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 transition">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <?php endif; ?>
+
                 <!-- Form Card: Full width -->
                 <form action="<?= base_url('controllers/ProductController.php?action=update_second&id=' . urlencode($id)) ?>" method="POST" enctype="multipart/form-data" class="w-full rounded-3xl border border-silver-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
                     <input type="hidden" name="condition" value="Second" />

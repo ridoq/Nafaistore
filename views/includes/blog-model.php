@@ -236,8 +236,16 @@ function save_blog_post(array $data, ?int $id = null): array {
         try {
             $isPubBool = $isPublished ? true : false;
             if ($id !== null && $id > 0) {
+                $stmtOld = $pdo->prepare("SELECT cover_image FROM blog_posts WHERE id = ? LIMIT 1");
+                $stmtOld->execute([$id]);
+                $oldCover = (string)($stmtOld->fetchColumn() ?: '');
+
                 $stmt = $pdo->prepare("UPDATE blog_posts SET title = ?, category = ?, content = ?, cover_image = ?, is_published = ?, updated_at = NOW() WHERE id = ?");
                 $stmt->execute([$title, $category, $content, $coverImage, $isPubBool ? 'true' : 'false', $id]);
+
+                if ($oldCover !== '' && $oldCover !== $coverImage && function_exists('delete_unused_uploaded_image')) {
+                    delete_unused_uploaded_image($pdo, $oldCover);
+                }
             } else {
                 $stmt = $pdo->prepare("INSERT INTO blog_posts (title, category, is_published, cover_image, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) RETURNING id");
                 $stmt->execute([$title, $category, $isPubBool ? 'true' : 'false', $coverImage, $content]);
@@ -282,8 +290,16 @@ function delete_blog_post(int $id): bool {
     $pdo = getDB();
     if ($pdo instanceof PDO) {
         try {
+            $stmtOld = $pdo->prepare("SELECT cover_image FROM blog_posts WHERE id = ? LIMIT 1");
+            $stmtOld->execute([$id]);
+            $oldCover = (string)($stmtOld->fetchColumn() ?: '');
+
             $stmt = $pdo->prepare("DELETE FROM blog_posts WHERE id = ?");
-            return $stmt->execute([$id]);
+            $ok = $stmt->execute([$id]);
+            if ($ok && $oldCover !== '' && function_exists('delete_unused_uploaded_image')) {
+                delete_unused_uploaded_image($pdo, $oldCover);
+            }
+            return $ok;
         } catch (\Throwable $e) {}
     }
     return false;

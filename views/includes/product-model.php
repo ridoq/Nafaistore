@@ -447,6 +447,18 @@ function db_create_product_baru(array $data): ?int {
 /**
  * Update produk baru di database PBL
  */
+function _cleanup_product_images(PDO $pdo, array $paths): void {
+    if (!function_exists('delete_unused_uploaded_image') && file_exists(__DIR__ . '/helpers.php')) {
+        require_once __DIR__ . '/helpers.php';
+    }
+    if (!function_exists('delete_unused_uploaded_image')) {
+        return;
+    }
+    foreach (array_unique(array_filter(array_map('strval', $paths))) as $imgPath) {
+        delete_unused_uploaded_image($pdo, $imgPath);
+    }
+}
+
 function db_update_product_baru(string $idOrSlug, array $data): bool {
     $productId = resolve_product_id($idOrSlug);
     if (!$productId) return false;
@@ -461,6 +473,14 @@ function db_update_product_baru(string $idOrSlug, array $data): bool {
         $catName = trim($data['cat'] ?? '');
         $thumb = trim($data['thumbnail_image'] ?? '');
         $desc = trim($data['desc'] ?? '');
+
+        $oldImgsToClean = [];
+        $stmtOldThumb = $pdo->prepare("SELECT thumbnail_image FROM products WHERE id = :pid LIMIT 1");
+        $stmtOldThumb->execute([':pid' => $productId]);
+        $prevThumb = (string)($stmtOldThumb->fetchColumn() ?: '');
+        if ($prevThumb !== '' && $thumb !== '' && $prevThumb !== $thumb) {
+            $oldImgsToClean[] = $prevThumb;
+        }
 
         $sqlProd = "UPDATE products SET updated_at = NOW()";
         $params = [':pid' => $productId];
@@ -537,19 +557,29 @@ function db_update_product_baru(string $idOrSlug, array $data): bool {
 
         // Update foto varian warna jika ada
         if (!empty($data['colorImages']) && is_array($data['colorImages'])) {
+            $stmtOldCol = $pdo->prepare("SELECT variant_image FROM product_variants WHERE product_id = :pid AND color_name = :col");
             $stmtColorImg = $pdo->prepare("UPDATE product_variants SET variant_image = :img WHERE product_id = :pid AND color_name = :col");
             foreach ($data['colorImages'] as $colName => $colImgPath) {
-                if (trim((string)$colName) !== '' && trim((string)$colImgPath) !== '') {
+                $colTrim = trim((string)$colName);
+                $imgTrim = trim((string)$colImgPath);
+                if ($colTrim !== '' && $imgTrim !== '') {
+                    $stmtOldCol->execute([':pid' => $productId, ':col' => $colTrim]);
+                    foreach ($stmtOldCol->fetchAll(PDO::FETCH_COLUMN) as $prevColImg) {
+                        if ($prevColImg && $prevColImg !== $imgTrim) {
+                            $oldImgsToClean[] = (string)$prevColImg;
+                        }
+                    }
                     $stmtColorImg->execute([
-                        ':img' => trim((string)$colImgPath),
+                        ':img' => $imgTrim,
                         ':pid' => $productId,
-                        ':col' => trim((string)$colName)
+                        ':col' => $colTrim
                     ]);
                 }
             }
         }
 
         $pdo->commit();
+        _cleanup_product_images($pdo, $oldImgsToClean);
         sync_products_to_json();
         return true;
     } catch (\Throwable $e) {
@@ -679,25 +709,26 @@ function db_update_product_second(string $idOrSlug, array $data): bool {
             $fields[] = "physical_notes = :notes";
             $params[':notes'] = $data['physical_notes'];
         }
-        if (!empty($data['img_depan'])) {
-            $fields[] = "img_depan = :img_d";
-            $params[':img_d'] = $data['img_depan'];
-        }
-        if (!empty($data['img_belakang'])) {
-            $fields[] = "img_belakang = :img_b";
-            $params[':img_b'] = $data['img_belakang'];
-        }
-        if (!empty($data['img_sisi'])) {
-            $fields[] = "img_sisi = :img_s";
-            $params[':img_s'] = $data['img_sisi'];
-        }
-        if (!empty($data['img_port'])) {
-            $fields[] = "img_port = :img_p";
-            $params[':img_p'] = $data['img_port'];
-        }
-        if (!empty($data['img_battery'])) {
-            $fields[] = "img_battery = :img_bt";
-            $params[':img_bt'] = $data['img_battery'];
+        $imgColMap = [
+            'img_depan'    => ':img_d',
+            'img_belakang' => ':img_b',
+            'img_sisi'     => ':img_s',
+            'img_port'     => ':img_p',
+            'img_battery'  => ':img_bt',
+        ];
+        $stmtOldImgs = $pdo->prepare("SELECT img_depan, img_belakang, img_sisi, img_port, img_battery FROM used_products WHERE id = :uid LIMIT 1");
+        $stmtOldImgs->execute([':uid' => $params[':uid']]);
+        $oldRow = $stmtOldImgs->fetch(PDO::FETCH_ASSOC) ?: [];
+        $oldImgsToClean = [];
+
+        foreach ($imgColMap as $col => $paramKey) {
+            if (!empty($data[$col])) {
+                $fields[] = "{$col} = {$paramKey}";
+                $params[$paramKey] = $data[$col];
+                if (!empty($oldRow[$col]) && $oldRow[$col] !== $data[$col]) {
+                    $oldImgsToClean[] = $oldRow[$col];
+                }
+            }
         }
 
         $fields[] = "updated_at = NOW()";
@@ -706,6 +737,7 @@ function db_update_product_second(string $idOrSlug, array $data): bool {
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
 
+        _cleanup_product_images($pdo, $oldImgsToClean);
         sync_products_to_json();
         return true;
     } catch (\Throwable $e) {
@@ -741,8 +773,13 @@ function db_delete_product_detailed(string $idOrSlug): array {
                 ];
             }
 
+            $stmtOldUsed = $pdo->prepare("SELECT img_depan, img_belakang, img_sisi, img_port, img_battery FROM used_products WHERE id = :id LIMIT 1");
+            $stmtOldUsed->execute([':id' => $usedId]);
+            $oldUsedImgs = $stmtOldUsed->fetch(PDO::FETCH_NUM) ?: [];
+
             $stmt = $pdo->prepare("DELETE FROM used_products WHERE id = :id");
             $stmt->execute([':id' => $usedId]);
+            _cleanup_product_images($pdo, $oldUsedImgs);
             sync_products_to_json();
             return ['ok' => true, 'reason' => 'deleted', 'message' => 'Unit iPhone second berhasil dihapus.'];
         }
@@ -783,8 +820,21 @@ function db_delete_product_detailed(string $idOrSlug): array {
             }
 
             // 3. Belum pernah dipesan & tidak dipakai unit second -> DELETE permanen
+            $oldProdImgs = [];
+            $stmtOldThumb = $pdo->prepare("SELECT thumbnail_image FROM products WHERE id = :id LIMIT 1");
+            $stmtOldThumb->execute([':id' => $productId]);
+            if ($tImg = $stmtOldThumb->fetchColumn()) {
+                $oldProdImgs[] = $tImg;
+            }
+            $stmtOldVar = $pdo->prepare("SELECT DISTINCT variant_image FROM product_variants WHERE product_id = :id AND variant_image IS NOT NULL AND variant_image != ''");
+            $stmtOldVar->execute([':id' => $productId]);
+            foreach ($stmtOldVar->fetchAll(PDO::FETCH_COLUMN) as $vImg) {
+                $oldProdImgs[] = $vImg;
+            }
+
             $stmt = $pdo->prepare("DELETE FROM products WHERE id = :id");
             $stmt->execute([':id' => $productId]);
+            _cleanup_product_images($pdo, $oldProdImgs);
             sync_products_to_json();
             return ['ok' => true, 'reason' => 'deleted', 'message' => 'Model produk berhasil dihapus.'];
         }
@@ -832,12 +882,21 @@ function db_update_variant(string $idOrSlug, string $action, string $storage, st
 
         if ($action === 'delete') {
             $deleted = 0;
+            $oldVarImgs = [];
             if ($variantId > 0) {
+                $stmtSel = $pdo->prepare("SELECT variant_image FROM product_variants WHERE id = :vid AND product_id = :pid");
+                $stmtSel->execute([':vid' => $variantId, ':pid' => $productId]);
+                $oldVarImgs = $stmtSel->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
                 $stmt = $pdo->prepare("DELETE FROM product_variants WHERE id = :vid AND product_id = :pid");
                 $stmt->execute([':vid' => $variantId, ':pid' => $productId]);
                 $deleted = $stmt->rowCount();
             }
             if ($deleted === 0) {
+                $stmtSel = $pdo->prepare("SELECT variant_image FROM product_variants WHERE product_id = :pid AND storage = :stg AND color_name = :col");
+                $stmtSel->execute([':pid' => $productId, ':stg' => $storage, ':col' => $color]);
+                $oldVarImgs = $stmtSel->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
                 $stmt = $pdo->prepare("DELETE FROM product_variants WHERE product_id = :pid AND storage = :stg AND color_name = :col");
                 $stmt->execute([':pid' => $productId, ':stg' => $storage, ':col' => $color]);
                 $deleted = $stmt->rowCount();
@@ -845,21 +904,31 @@ function db_update_variant(string $idOrSlug, string $action, string $storage, st
             if ($deleted === 0) {
                 return ['ok' => false, 'msg' => 'Varian tidak ditemukan atau sudah dihapus.'];
             }
+            _cleanup_product_images($pdo, $oldVarImgs);
             $msg = "Varian {$storage} · {$color} berhasil dihapus.";
         } elseif ($action === 'update') {
             $searchStg = ($oldStorage !== null && $oldStorage !== '') ? $oldStorage : $storage;
             $searchCol = ($oldColor !== null && $oldColor !== '') ? $oldColor : $color;
 
             $targetVid = 0;
+            $oldVarImg = '';
             if ($variantId > 0) {
-                $stmtFind = $pdo->prepare("SELECT id FROM product_variants WHERE id = :vid AND product_id = :pid LIMIT 1");
+                $stmtFind = $pdo->prepare("SELECT id, variant_image FROM product_variants WHERE id = :vid AND product_id = :pid LIMIT 1");
                 $stmtFind->execute([':vid' => $variantId, ':pid' => $productId]);
-                $targetVid = (int)$stmtFind->fetchColumn();
+                $foundRow = $stmtFind->fetch(PDO::FETCH_ASSOC);
+                if ($foundRow) {
+                    $targetVid = (int)$foundRow['id'];
+                    $oldVarImg = (string)($foundRow['variant_image'] ?? '');
+                }
             }
             if ($targetVid <= 0) {
-                $stmtFind = $pdo->prepare("SELECT id FROM product_variants WHERE product_id = :pid AND storage = :old_stg AND color_name = :old_col LIMIT 1");
+                $stmtFind = $pdo->prepare("SELECT id, variant_image FROM product_variants WHERE product_id = :pid AND storage = :old_stg AND color_name = :old_col LIMIT 1");
                 $stmtFind->execute([':pid' => $productId, ':old_stg' => $searchStg, ':old_col' => $searchCol]);
-                $targetVid = (int)$stmtFind->fetchColumn();
+                $foundRow = $stmtFind->fetch(PDO::FETCH_ASSOC);
+                if ($foundRow) {
+                    $targetVid = (int)$foundRow['id'];
+                    $oldVarImg = (string)($foundRow['variant_image'] ?? '');
+                }
             }
             if ($targetVid <= 0) {
                 return ['ok' => false, 'msg' => 'Varian yang ingin diubah tidak ditemukan di database.'];
@@ -871,6 +940,7 @@ function db_update_variant(string $idOrSlug, string $action, string $storage, st
                 return ['ok' => false, 'msg' => "Varian {$storage} · {$color} sudah terdaftar pada baris lain."];
             }
 
+            $newImg = ($image !== null && $image !== '') ? $image : null;
             $stmt = $pdo->prepare("
                 UPDATE product_variants
                 SET storage = :new_stg, color_name = :new_col, price = :price, stock = :stock,
@@ -882,24 +952,33 @@ function db_update_variant(string $idOrSlug, string $action, string $storage, st
                 ':new_col' => $color,
                 ':price' => $price,
                 ':stock' => $stock,
-                ':img' => ($image !== null && $image !== '') ? $image : null,
+                ':img' => $newImg,
                 ':vid' => $targetVid,
                 ':pid' => $productId,
             ]);
+            if ($newImg !== null && $oldVarImg !== '' && $oldVarImg !== $newImg) {
+                _cleanup_product_images($pdo, [$oldVarImg]);
+            }
             $msg = "Perubahan varian {$storage} · {$color} berhasil disimpan.";
         } elseif ($action === 'create') {
-            $stmtCheck = $pdo->prepare("SELECT id FROM product_variants WHERE product_id = :pid AND storage = :stg AND color_name = :col LIMIT 1");
+            $stmtCheck = $pdo->prepare("SELECT id, variant_image FROM product_variants WHERE product_id = :pid AND storage = :stg AND color_name = :col LIMIT 1");
             $stmtCheck->execute([':pid' => $productId, ':stg' => $storage, ':col' => $color]);
-            $existingId = (int)$stmtCheck->fetchColumn();
+            $existingRow = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+            $existingId = $existingRow ? (int)$existingRow['id'] : 0;
+            $oldVarImg = $existingRow ? (string)($existingRow['variant_image'] ?? '') : '';
 
             if ($existingId > 0) {
+                $newImg = ($image !== null && $image !== '') ? $image : null;
                 $stmtUpd = $pdo->prepare("UPDATE product_variants SET price = :price, stock = :stock, variant_image = COALESCE(:img, variant_image) WHERE id = :id");
                 $stmtUpd->execute([
                     ':price' => $price,
                     ':stock' => $stock,
-                    ':img' => ($image !== null && $image !== '') ? $image : null,
+                    ':img' => $newImg,
                     ':id' => $existingId,
                 ]);
+                if ($newImg !== null && $oldVarImg !== '' && $oldVarImg !== $newImg) {
+                    _cleanup_product_images($pdo, [$oldVarImg]);
+                }
                 $msg = "Varian {$storage} · {$color} sudah ada, harga dan stok berhasil diperbarui.";
             } else {
                 $stmtIns = $pdo->prepare("INSERT INTO product_variants (product_id, storage, color_name, price, stock, variant_image, created_at) VALUES (:pid, :stg, :col, :price, :stock, :img, NOW())");

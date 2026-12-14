@@ -78,6 +78,18 @@ $spec_water_resistance = $specs['Ketahanan Air & Debu'] ?? ($specs['Ketahanan'] 
                 <a href="<?= base_url('views/admin/produk/baru.php') ?>" class="self-start sm:self-auto rounded-full border border-silver-200 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-600 transition hover:border-ink hover:text-ink">← Kembali ke Produk Baru</a>
             </div>
 
+            <?php if (!empty($_GET['error'])): ?>
+            <div class="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-2xs">
+                <div class="flex items-center gap-2">
+                    <svg class="h-4 w-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                    <span class="font-medium"><?= htmlspecialchars(trim((string)$_GET['error'])) ?></span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 transition">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <?php endif; ?>
+
             <form action="<?= base_url('controllers/ProductController.php?action=update_baru&id=' . urlencode($targetProduct['id'])) ?>" method="POST" enctype="multipart/form-data" class="space-y-5">
                 <input type="hidden" name="condition" value="Baru" />
 
