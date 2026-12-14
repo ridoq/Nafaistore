@@ -49,6 +49,7 @@ $admin_page = 'users';
                 <?php endif; ?>
 
                 <form id="createAdminForm" action="<?= base_url('controllers/UserController.php?action=create') ?>" method="POST" class="w-full rounded-3xl border border-silver-200 bg-white p-6 sm:p-8 shadow-sm space-y-5" novalidate>
+                    <?= csrf_field() ?>
                     <div id="createAdminInlineError" class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-600"></div>
 
                     <div>

@@ -57,6 +57,7 @@ $error_msg = $_GET['error'] ?? null;
                 <?php endif; ?>
 
                 <form id="blogForm" action="<?= base_url('controllers/BlogController.php?action=create') ?>" method="POST" enctype="multipart/form-data" class="w-full rounded-3xl border border-silver-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="status" id="blogStatusInput" value="published" />
 
                     <!-- Judul Artikel -->

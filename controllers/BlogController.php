@@ -59,10 +59,7 @@ class BlogController {
      * Simpan artikel baru ke database / data store
      */
     public function store() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/blog/tambah.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $title = trim($_POST['title'] ?? '');
         $category = trim($_POST['category'] ?? 'Panduan');
@@ -132,11 +129,8 @@ class BlogController {
      * Perbarui data artikel yang diedit
      */
     public function update($id = null) {
-        $id = (int)($id ?? $_GET['id'] ?? 1);
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/blog/edit.php?id=' . $id));
-            exit;
-        }
+        require_post_and_csrf(false);
+        $id = (int)($id ?? $_POST['id'] ?? $_GET['id'] ?? 1);
 
         $title = trim($_POST['title'] ?? '');
         $category = trim($_POST['category'] ?? 'Panduan');
@@ -188,8 +182,9 @@ class BlogController {
      * Toggle cepat status artikel: Published <-> Draft
      */
     public function toggleStatus($id = null) {
-        $id = (int)($id ?? $_GET['id'] ?? 0);
-        $redirect = $_GET['redirect'] ?? '';
+        require_post_and_csrf(false);
+        $id = (int)($id ?? $_POST['id'] ?? $_GET['id'] ?? 0);
+        $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '';
 
         if ($id > 0) {
             $newStatus = toggle_blog_status($id);
@@ -215,8 +210,9 @@ class BlogController {
      * Hapus artikel blog berdasarkan ID
      */
     public function delete($id = null) {
-        $id = (int)($id ?? $_GET['id'] ?? 0);
-        $redirect = $_GET['redirect'] ?? '';
+        require_post_and_csrf(false);
+        $id = (int)($id ?? $_POST['id'] ?? $_GET['id'] ?? 0);
+        $redirect = $_POST['redirect'] ?? $_GET['redirect'] ?? '';
 
         if ($id > 0) {
             delete_blog_post($id);
@@ -238,11 +234,11 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'BlogController.php') {
     if ($action === 'create' || $action === 'store') {
         $controller->store();
     } elseif ($action === 'update' || $action === 'edit') {
-        $controller->update($_GET['id'] ?? null);
+        $controller->update($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'toggle_status') {
-        $controller->toggleStatus($_GET['id'] ?? null);
+        $controller->toggleStatus($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'delete') {
-        $controller->delete($_GET['id'] ?? null);
+        $controller->delete($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'draft') {
         $controller->draft();
     } else {

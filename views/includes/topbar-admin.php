@@ -59,15 +59,56 @@ $user_role_label = ucwords(str_replace('_', ' ', $_SESSION['user_role'] ?? 'admi
                     <svg class="h-4 w-4 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Lihat Web Utama
                 </a>
-                <a href="<?= base_url('controllers/AuthController.php?action=logout') ?>" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50">
-                    <svg class="h-4 w-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Keluar / Logout
-                </a>
+                <form method="POST" action="<?= base_url('controllers/AuthController.php?action=logout') ?>" class="m-0">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 cursor-pointer">
+                        <svg class="h-4 w-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Keluar / Logout
+                    </button>
+                </form>
             </div>
         </div>
     </div>
 </header>
 <script>
+window.CSRF_TOKEN = <?= json_encode(csrf_token(), JSON_UNESCAPED_SLASHES) ?>;
+window.submitPostForm = function(actionUrl, params) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = actionUrl;
+    form.style.display = 'none';
+
+    const addField = (k, v) => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = k;
+        inp.value = v == null ? '' : String(v);
+        form.appendChild(inp);
+    };
+
+    addField('csrf_token', window.CSRF_TOKEN || '');
+    if (params && typeof params === 'object') {
+        Object.keys(params).forEach((k) => addField(k, params[k]));
+    }
+    document.body.appendChild(form);
+    form.submit();
+};
+if (!window.__csrfFetchPatched && typeof window.fetch === 'function') {
+    window.__csrfFetchPatched = true;
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+        const opts = init ? Object.assign({}, init) : {};
+        const method = String(opts.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+        if (method === 'POST') {
+            const headers = new Headers(opts.headers || (input instanceof Request ? input.headers : undefined));
+            if (!headers.has('X-CSRF-Token') && window.CSRF_TOKEN) {
+                headers.set('X-CSRF-Token', window.CSRF_TOKEN);
+            }
+            opts.headers = headers;
+        }
+        return origFetch(input, opts);
+    };
+}
 (function() {
     function setupAdminTopbarShell() {
         const profileBtn = document.getElementById('profileDropdownBtn');

@@ -113,6 +113,7 @@ class ProductController {
      * Memproses aksi CRUD pembuatan & pembaruan produk (Baru & Second)
      */
     public function proses() {
+        require_post_and_csrf(false);
         $action = $_GET['action'] ?? $_POST['action'] ?? '';
         $products = get_db_products();
 
@@ -662,12 +663,7 @@ class ProductController {
      */
     public function varianAction() {
         header('Content-Type: application/json; charset=utf-8');
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo json_encode(['ok' => false, 'msg' => 'Metode request tidak diizinkan.']);
-            exit;
-        }
+        require_post_and_csrf(true);
 
         $id = trim($_POST['id'] ?? '');
         $action = trim($_POST['action'] ?? '');
@@ -721,11 +717,7 @@ class ProductController {
      */
     public function updateStok() {
         header('Content-Type: application/json; charset=utf-8');
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            echo json_encode(['ok' => false, 'msg' => 'Metode request tidak diizinkan.']);
-            exit;
-        }
+        require_post_and_csrf(true);
 
         $id = trim($_POST['id'] ?? '');
         $color = trim($_POST['color'] ?? '');
@@ -754,6 +746,7 @@ class ProductController {
      * Memproses penghapusan produk
      */
     public function hapus() {
+        require_post_and_csrf(false);
         $id = trim($_POST['id'] ?? $_GET['id'] ?? '');
         $product = get_db_product_by_id($id);
         $isSecond = false;
@@ -765,7 +758,7 @@ class ProductController {
             }
         }
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $id === '') {
+        if ($id === '') {
             $fallback = $isSecond ? base_url('views/admin/produk/second.php') : base_url('views/admin/produk/baru.php');
             header('Location: ' . $fallback);
             exit;
@@ -794,6 +787,7 @@ class ProductController {
      * Toggle visibilitas tampil/sembunyi unit second di katalog publik
      */
     public function toggleDisplaySecond() {
+        require_post_and_csrf(false);
         $id = trim($_POST['id'] ?? '');
         $isDisplayed = (($_POST['is_displayed'] ?? '1') === '1');
         $product = get_db_product_by_id($id);

@@ -27,10 +27,7 @@ class StoreProfileController {
      * Simpan perubahan profil toko
      */
     public function update() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/profil-toko/index.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $current = get_store_profile();
         $store_name = trim($_POST['store_name'] ?? ($current['store_name'] ?? 'NAFA iSTORE'));

@@ -72,6 +72,7 @@ $profile = get_store_profile();
 
                 <!-- Form Kelola Profil Toko -->
                 <form id="storeProfileForm" action="<?= base_url('controllers/StoreProfileController.php?action=update') ?>" method="POST" class="space-y-6">
+                    <?= csrf_field() ?>
                     <!-- Section 1: Kontak Resmi & Lokasi Gerai Fisik -->
                     <div class="rounded-3xl border border-silver-200 bg-white p-6 sm:p-8 shadow-sm">
                         <div class="border-b border-silver-200 pb-4 mb-6">

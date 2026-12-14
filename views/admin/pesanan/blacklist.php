@@ -341,7 +341,20 @@ $query = trim($_GET['q'] ?? '');
                 if (btnDeleteText) btnDeleteText.textContent = 'Menghapus...';
 
                 try {
-                    const res = await fetch(`blacklist-action.php?action=delete&id=${encodeURIComponent(pendingDeleteId)}&format=json`);
+                    const body = new URLSearchParams({
+                        action: 'remove',
+                        id: pendingDeleteId,
+                        format: 'json',
+                        csrf_token: window.CSRF_TOKEN || ''
+                    });
+                    const res = await fetch(<?= json_encode(base_url('controllers/OrderController.php?action=blacklist')) ?>, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-Token': window.CSRF_TOKEN || ''
+                        },
+                        body
+                    });
                     const result = await res.json();
 
                     if (result && result.success) {
@@ -402,6 +415,7 @@ $query = trim($_GET['q'] ?? '');
 
                 try {
                     const formData = new URLSearchParams();
+                    formData.append('csrf_token', window.CSRF_TOKEN || '');
                     formData.append('action', 'add');
                     formData.append('format', 'json');
                     formData.append('name', name);
@@ -410,8 +424,12 @@ $query = trim($_GET['q'] ?? '');
                     formData.append('order_code', order_code);
                     formData.append('reason', reason);
 
-                    const res = await fetch('blacklist-action.php', {
+                    const res = await fetch(<?= json_encode(base_url('controllers/OrderController.php?action=blacklist')) ?>, {
                         method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-Token': window.CSRF_TOKEN || ''
+                        },
                         body: formData
                     });
                     const result = await res.json();

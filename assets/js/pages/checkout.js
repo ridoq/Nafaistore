@@ -519,7 +519,10 @@ function submitPickupOrderRequest(ctx) {
   const endpoint = window.__ORDER_ENDPOINT__ || "controllers/OrderController.php?action=create_order";
   fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": window.__CSRF_TOKEN__ || ""
+    },
     body: JSON.stringify({
       name: customerData.name,
       phone: customerData.phone,

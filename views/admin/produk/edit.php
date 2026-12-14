@@ -91,6 +91,7 @@ $spec_water_resistance = $specs['Ketahanan Air & Debu'] ?? ($specs['Ketahanan'] 
             <?php endif; ?>
 
             <form action="<?= base_url('controllers/ProductController.php?action=update_baru&id=' . urlencode($targetProduct['id'])) ?>" method="POST" enctype="multipart/form-data" class="space-y-5">
+                <?= csrf_field() ?>
                 <input type="hidden" name="condition" value="Baru" />
 
                 <section class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm sm:p-6">

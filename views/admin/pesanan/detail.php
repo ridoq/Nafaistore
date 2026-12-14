@@ -180,6 +180,7 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
                         if ($stOrder === 'selesai' || $stOrder === 'batal'):
                         ?>
                         <form id="formDeleteOrderHistory" method="post" action="<?= base_url('controllers/OrderController.php?action=delete_order') ?>" class="w-full sm:w-auto">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="code" value="<?= htmlspecialchars($order['code'] ?? '') ?>" />
                             <button type="button" id="btnOpenDeleteHistoryModal" class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-6 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer">
                                 Hapus Riwayat
@@ -584,9 +585,19 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
 
                 try {
                     const orderCode = '<?= htmlspecialchars($order['code'] ?? '', ENT_QUOTES) ?>';
-                    const url = `<?= base_url('controllers/OrderController.php?action=update_status') ?>&code=${encodeURIComponent(orderCode)}&status=selesai&format=json`;
-                    const res = await fetch(url, {
-                        headers: { 'Accept': 'application/json' }
+                    const body = new URLSearchParams({
+                        code: orderCode,
+                        status: 'selesai',
+                        format: 'json',
+                        csrf_token: window.CSRF_TOKEN || ''
+                    });
+                    const res = await fetch('<?= base_url('controllers/OrderController.php?action=update_status') ?>', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-Token': window.CSRF_TOKEN || ''
+                        },
+                        body
                     });
                     const data = await res.json();
 
@@ -690,6 +701,7 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
 
                 try {
                     const formData = new URLSearchParams();
+                    formData.append('csrf_token', window.CSRF_TOKEN || '');
                     formData.append('action', 'add');
                     formData.append('format', 'json');
                     formData.append('name', <?= json_encode($order['customer_name'] ?? 'Guest') ?>);
@@ -729,9 +741,19 @@ $isBlacklisted = $order ? is_blacklisted($order['customer_phone'] ?? '', $order[
 
                 try {
                     const orderCode = '<?= htmlspecialchars($order['code'] ?? '', ENT_QUOTES) ?>';
-                    const url = `<?= base_url('controllers/OrderController.php?action=update_status') ?>&code=${encodeURIComponent(orderCode)}&status=batal&format=json`;
-                    const res = await fetch(url, {
-                        headers: { 'Accept': 'application/json' }
+                    const body = new URLSearchParams({
+                        code: orderCode,
+                        status: 'batal',
+                        format: 'json',
+                        csrf_token: window.CSRF_TOKEN || ''
+                    });
+                    const res = await fetch('<?= base_url('controllers/OrderController.php?action=update_status') ?>', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-Token': window.CSRF_TOKEN || ''
+                        },
+                        body
                     });
                     const data = await res.json();
 

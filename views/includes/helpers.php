@@ -387,3 +387,83 @@ function get_model_category_type(array $product): string {
     if (preg_match('/\bse\b/', $name)) return 'SE Series';
     return 'Standard / Base Model';
 }
+
+/**
+ * Mengambil atau membuat CSRF token acak per sesi
+ */
+function csrf_token(): string {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Menghasilkan input hidden CSRF token untuk form HTML POST
+ */
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '" />';
+}
+
+/**
+ * Memverifikasi CSRF token dari body POST atau header X-CSRF-Token
+ */
+function verify_csrf_token(?string $token = null): bool {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    if (!is_string($sessionToken) || $sessionToken === '') {
+        return false;
+    }
+    $submitted = $token ?? ($_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    if (!is_string($submitted) || $submitted === '') {
+        return false;
+    }
+    return hash_equals($sessionToken, $submitted);
+}
+
+/**
+ * Menegakkan metode HTTP POST dan validasi CSRF token pada endpoint mutasi
+ */
+function require_post_and_csrf(bool $forceJson = false): void {
+    $isAjax = $forceJson
+        || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+        || str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
+        || (($_POST['format'] ?? $_GET['format'] ?? '') === 'json');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'ok' => false,
+                'success' => false,
+                'msg' => 'Metode request tidak diizinkan (wajib POST).',
+                'message' => 'Metode request tidak diizinkan (wajib POST).',
+            ], JSON_UNESCAPED_UNICODE);
+        } else {
+            echo 'Metode request tidak diizinkan. Aksi perubahan data wajib dikirim melalui metode HTTP POST.';
+        }
+        exit;
+    }
+
+    if (!verify_csrf_token()) {
+        http_response_code(403);
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'ok' => false,
+                'success' => false,
+                'msg' => 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Muat ulang halaman.',
+                'message' => 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Muat ulang halaman.',
+            ], JSON_UNESCAPED_UNICODE);
+        } else {
+            echo 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Silakan kembali dan muat ulang halaman.';
+        }
+        exit;
+    }
+}

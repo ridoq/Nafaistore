@@ -43,6 +43,7 @@ $admin_page = 'produk_baru';
             <?php endif; ?>
 
             <form action="<?= base_url('controllers/ProductController.php?action=create_baru') ?>" method="POST" enctype="multipart/form-data" class="space-y-5">
+                <?= csrf_field() ?>
                 <input type="hidden" name="condition" value="Baru" />
                 <section class="rounded-2xl border border-silver-200 bg-white p-5 shadow-sm sm:p-6">
                     <div class="mb-5"><h3 class="font-semibold">Informasi Model</h3><p class="mt-1 text-xs text-neutral-500">Nama, kategori, dan foto utama model.</p></div>

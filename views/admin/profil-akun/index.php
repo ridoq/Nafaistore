@@ -121,6 +121,7 @@ $admin_page = 'profil_akun';
                         <div id="pwInlineError" class="mb-4 hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-600"></div>
 
                         <form id="changePasswordForm" action="<?= base_url('controllers/AuthController.php?action=change_password') ?>" method="POST" class="space-y-4" novalidate>
+                            <?= csrf_field() ?>
                             <div>
                                 <label for="current_password" class="block text-xs font-semibold text-neutral-600">Password Saat Ini <span class="text-red-500">*</span></label>
                                 <div class="relative mt-1.5">

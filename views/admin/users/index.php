@@ -283,24 +283,28 @@ unset($_SESSION['temp_password_flash']);
                                         <td class="py-4 text-right">
                                             <?php if (!$is_bl): ?>
                                                 <!-- Tombol Blacklist (bg hitam) -->
-                                                <a
-                                                    href="<?= base_url('controllers/UserController.php?action=toggle_blacklist&act=blacklist&phone=' . urlencode($phone) . '&name=' . urlencode($c['nama_lengkap']) . '&email=' . urlencode($email)) ?>"
+                                                <button
+                                                    type="button"
+                                                    data-post-url="<?= htmlspecialchars(base_url('controllers/UserController.php?action=toggle_blacklist'), ENT_QUOTES) ?>"
+                                                    data-post-params="<?= htmlspecialchars(json_encode(['act' => 'blacklist', 'phone' => $phone, 'name' => $c['nama_lengkap'], 'email' => $email], JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>"
                                                     data-blacklist-action="blacklist"
                                                     data-customer-name="<?= htmlspecialchars($c['nama_lengkap'], ENT_QUOTES) ?>"
-                                                    class="btn-blacklist-action inline-flex items-center rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-2xs"
+                                                    class="btn-blacklist-action inline-flex items-center rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 shadow-2xs cursor-pointer"
                                                 >
                                                     Blacklist
-                                                </a>
+                                                </button>
                                             <?php else: ?>
                                                 <!-- Tombol Hapus Blacklist (bg putih, hover bg merah) -->
-                                                <a
-                                                    href="<?= base_url('controllers/UserController.php?action=toggle_blacklist&act=unblacklist&phone=' . urlencode($phone) . '&name=' . urlencode($c['nama_lengkap'])) ?>"
+                                                <button
+                                                    type="button"
+                                                    data-post-url="<?= htmlspecialchars(base_url('controllers/UserController.php?action=toggle_blacklist'), ENT_QUOTES) ?>"
+                                                    data-post-params="<?= htmlspecialchars(json_encode(['act' => 'unblacklist', 'phone' => $phone, 'name' => $c['nama_lengkap']], JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>"
                                                     data-blacklist-action="unblacklist"
                                                     data-customer-name="<?= htmlspecialchars($c['nama_lengkap'], ENT_QUOTES) ?>"
-                                                    class="btn-blacklist-action inline-flex items-center rounded-full border border-silver-300 bg-white px-4 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-red-50 hover:text-red-600 hover:border-red-200 shadow-2xs"
+                                                    class="btn-blacklist-action inline-flex items-center rounded-full border border-silver-300 bg-white px-4 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-red-50 hover:text-red-600 hover:border-red-200 shadow-2xs cursor-pointer"
                                                 >
                                                     Hapus Blacklist
-                                                </a>
+                                                </button>
                                             <?php endif; ?>
                                         </td>
                                     </tr>
@@ -358,12 +362,12 @@ unset($_SESSION['temp_password_flash']);
                                         </td>
                                         <td class="py-4 text-right whitespace-nowrap space-x-2">
                                             <?php if (!$is_self): ?>
-                                                <a href="<?= base_url('controllers/UserController.php?action=reset_password&id=' . $u['id']) ?>" data-reset-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-reset-admin-pw inline-flex items-center rounded-full border border-silver-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-ink hover:text-ink shadow-2xs">
+                                                <button type="button" data-post-url="<?= htmlspecialchars(base_url('controllers/UserController.php?action=reset_password'), ENT_QUOTES) ?>" data-post-params="<?= htmlspecialchars(json_encode(['id' => $u['id']]), ENT_QUOTES) ?>" data-reset-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-reset-admin-pw inline-flex items-center rounded-full border border-silver-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-ink hover:text-ink shadow-2xs cursor-pointer">
                                                     Reset Password
-                                                </a>
-                                                <a href="<?= base_url('controllers/UserController.php?action=delete&id=' . $u['id']) ?>" data-delete-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-delete-admin-action inline-flex items-center rounded-full border border-red-200 bg-red-50/50 px-3.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition">
+                                                </button>
+                                                <button type="button" data-post-url="<?= htmlspecialchars(base_url('controllers/UserController.php?action=delete'), ENT_QUOTES) ?>" data-post-params="<?= htmlspecialchars(json_encode(['id' => $u['id']]), ENT_QUOTES) ?>" data-delete-admin-name="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>" class="btn-delete-admin-action inline-flex items-center rounded-full border border-red-200 bg-red-50/50 px-3.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition cursor-pointer">
                                                     Hapus
-                                                </a>
+                                                </button>
                                             <?php else: ?>
                                                 <span class="inline-flex items-center rounded-full border border-silver-200 px-3.5 py-1.5 text-xs font-semibold text-neutral-300 cursor-not-allowed" title="Tidak dapat menghapus akun sendiri">
                                                     Hapus
@@ -637,6 +641,7 @@ unset($_SESSION['temp_password_flash']);
         const btnCancel = document.getElementById('btnCancelBlacklistConfirm');
         const btnOk = document.getElementById('btnOkBlacklistConfirm');
         let pendingUrl = '';
+        let pendingParams = null;
 
         function closeBlacklistModal() {
             if (!modal) return;
@@ -644,12 +649,14 @@ unset($_SESSION['temp_password_flash']);
             modal.classList.remove('flex');
             document.body.style.overflow = '';
             pendingUrl = '';
+            pendingParams = null;
             if (btnOk) btnOk.disabled = false;
         }
 
-        function openBlacklistModal(actionType, customerName, targetUrl) {
+        function openBlacklistModal(actionType, customerName, targetUrl, params) {
             if (!modal) return;
             pendingUrl = targetUrl;
+            pendingParams = params || {};
             const isBlacklist = (actionType === 'blacklist');
             const isDeleteAdmin = (actionType === 'delete_admin');
             const isResetAdminPw = (actionType === 'reset_admin_pw');
@@ -713,12 +720,22 @@ unset($_SESSION['temp_password_flash']);
             document.body.style.overflow = 'hidden';
         }
 
+        function readPostTarget(btn) {
+            const url = btn.getAttribute('data-post-url') || '';
+            let params = {};
+            try {
+                params = JSON.parse(btn.getAttribute('data-post-params') || '{}');
+            } catch (err) {}
+            return { url, params };
+        }
+
         document.querySelectorAll('.btn-blacklist-action').forEach((btn) => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const actionType = btn.getAttribute('data-blacklist-action') || 'blacklist';
                 const customerName = btn.getAttribute('data-customer-name') || 'Pelanggan';
-                openBlacklistModal(actionType, customerName, btn.href);
+                const { url, params } = readPostTarget(btn);
+                openBlacklistModal(actionType, customerName, url, params);
             });
         });
 
@@ -726,7 +743,8 @@ unset($_SESSION['temp_password_flash']);
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const adminName = btn.getAttribute('data-reset-admin-name') || 'Admin';
-                openBlacklistModal('reset_admin_pw', adminName, btn.href);
+                const { url, params } = readPostTarget(btn);
+                openBlacklistModal('reset_admin_pw', adminName, url, params);
             });
         });
 
@@ -734,7 +752,8 @@ unset($_SESSION['temp_password_flash']);
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const adminName = btn.getAttribute('data-delete-admin-name') || 'Admin';
-                openBlacklistModal('delete_admin', adminName, btn.href);
+                const { url, params } = readPostTarget(btn);
+                openBlacklistModal('delete_admin', adminName, url, params);
             });
         });
 
@@ -745,7 +764,7 @@ unset($_SESSION['temp_password_flash']);
                 if (!pendingUrl) return;
                 btnOk.disabled = true;
                 btnOk.textContent = 'Memproses...';
-                window.location.href = pendingUrl;
+                window.submitPostForm(pendingUrl, pendingParams);
             });
         }
 

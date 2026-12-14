@@ -50,10 +50,7 @@ class UserController {
      */
     public function store() {
         require_super_admin();
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/users/tambah.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $nama = trim($_POST['nama'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -110,7 +107,8 @@ class UserController {
      */
     public function resetPassword($id = null) {
         require_super_admin();
-        $id = (int)($id ?? $_GET['id'] ?? $_POST['id'] ?? 0);
+        require_post_and_csrf(false);
+        $id = (int)($id ?? $_POST['id'] ?? $_GET['id'] ?? 0);
         $current_user_id = $_SESSION['user_id'] ?? 0;
 
         if (!$id) {
@@ -141,7 +139,8 @@ class UserController {
      */
     public function delete($id = null) {
         require_super_admin();
-        $id = (int)($id ?? $_GET['id'] ?? 0);
+        require_post_and_csrf(false);
+        $id = (int)($id ?? $_POST['id'] ?? $_GET['id'] ?? 0);
         $current_user_id = $_SESSION['user_id'] ?? 0;
 
         if (!$id) {
@@ -163,10 +162,12 @@ class UserController {
      * Memproses tambah / hapus blacklist customer dari Kelola User
      */
     public function toggleBlacklist() {
-        $act = $_GET['act'] ?? $_POST['act'] ?? '';
-        $phone = trim($_GET['phone'] ?? $_POST['phone'] ?? '');
-        $name = trim($_GET['name'] ?? $_POST['name'] ?? 'Pelanggan');
-        $email = trim($_GET['email'] ?? $_POST['email'] ?? '');
+        require_auth();
+        require_post_and_csrf(false);
+        $act = $_POST['act'] ?? $_GET['act'] ?? '';
+        $phone = trim($_POST['phone'] ?? $_GET['phone'] ?? '');
+        $name = trim($_POST['name'] ?? $_GET['name'] ?? 'Pelanggan');
+        $email = trim($_POST['email'] ?? $_GET['email'] ?? '');
         $tab = 'customer';
 
         if (empty($phone)) {
@@ -219,11 +220,11 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'UserController.php') {
     if ($action === 'create' || $action === 'store') {
         $controller->store();
     } elseif ($action === 'reset_password') {
-        $controller->resetPassword($_GET['id'] ?? null);
+        $controller->resetPassword($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'edit' || $action === 'update') {
-        $controller->update($_GET['id'] ?? null);
+        $controller->update($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'delete') {
-        $controller->delete($_GET['id'] ?? null);
+        $controller->delete($_POST['id'] ?? $_GET['id'] ?? null);
     } elseif ($action === 'toggle_blacklist') {
         $controller->toggleBlacklist();
     } else {

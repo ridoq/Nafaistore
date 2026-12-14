@@ -288,6 +288,7 @@ if (empty($angleImages)) {
                             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
                                 <?php if ($isSold): ?>
                                     <form id="formDeleteSecond" method="post" action="<?= base_url('controllers/ProductController.php?action=hapus') ?>" class="inline">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($targetProduct['id']) ?>" />
                                         <button type="button" id="btnDeleteSecond" class="inline-flex items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer">
                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -296,6 +297,7 @@ if (empty($angleImages)) {
                                     </form>
                                 <?php else: ?>
                                     <form method="post" action="<?= base_url('controllers/ProductController.php?action=toggle_display_second') ?>" class="inline">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($targetProduct['id']) ?>" />
                                         <input type="hidden" name="is_displayed" value="<?= $isDisplayed ? '0' : '1' ?>" />
                                         <button type="submit" id="btnToggleDisplaySecond" class="inline-flex items-center justify-center gap-1.5 rounded-full border border-silver-200 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-700 transition hover:border-ink hover:text-ink shadow-2xs cursor-pointer">
@@ -323,6 +325,7 @@ if (empty($angleImages)) {
                                             Edit Unit
                                         </a>
                                         <form id="formDeleteSecond" method="post" action="<?= base_url('controllers/ProductController.php?action=hapus') ?>" class="inline">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="id" value="<?= htmlspecialchars($targetProduct['id']) ?>" />
                                             <button type="button" id="btnDeleteSecond" class="inline-flex items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 cursor-pointer">
                                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>

@@ -27,10 +27,7 @@ class AuthController {
      * Memproses otentikasi login
      */
     public function authenticate() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/auth/login.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $login_input = trim($_POST['email'] ?? '');
         $password = trim($_POST['password'] ?? '');
@@ -76,6 +73,7 @@ class AuthController {
      * Logout dan bersihkan session
      */
     public function logout() {
+        require_post_and_csrf(false);
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -97,11 +95,7 @@ class AuthController {
      */
     public function changePassword() {
         require_auth(['super_admin', 'admin']);
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/profil-akun/index.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $currentPassword = (string)($_POST['current_password'] ?? '');
         $newPassword     = (string)($_POST['new_password'] ?? '');
@@ -124,11 +118,7 @@ class AuthController {
      */
     public function updateProfile() {
         require_auth(['super_admin', 'admin']);
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . base_url('views/admin/profil-akun/index.php'));
-            exit;
-        }
+        require_post_and_csrf(false);
 
         $nama  = trim((string)($_POST['nama'] ?? ''));
         $email = trim((string)($_POST['email'] ?? ''));

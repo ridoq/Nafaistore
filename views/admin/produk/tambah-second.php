@@ -55,6 +55,7 @@ $admin_page = 'produk_second';
 
                 <!-- Form Card: Full width -->
                 <form action="<?= base_url('controllers/ProductController.php?action=create_second') ?>" method="POST" enctype="multipart/form-data" class="w-full rounded-3xl border border-silver-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="condition" value="Second" />
 
                     <div>

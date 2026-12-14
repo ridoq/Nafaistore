@@ -407,8 +407,8 @@ if ($msg === 'draft_created') {
 
         const btnToggle = document.getElementById('btnActionToggleStatus');
         if (btnToggle) {
-            const toggleUrl = `<?= base_url('controllers/BlogController.php?action=toggle_status&id=') ?>${postId}&redirect=draft`;
-            btnToggle.href = toggleUrl;
+            const toggleUrl = `<?= base_url('controllers/BlogController.php?action=toggle_status') ?>`;
+            btnToggle.href = '#';
             btnToggle.onclick = (e) => {
                 e.preventDefault();
                 const titleText = (BLOG_POSTS_DATA[postId] && BLOG_POSTS_DATA[postId].title) || postTitle || 'ini';
@@ -419,7 +419,7 @@ if ($msg === 'draft_created') {
                     description: `Artikel draf "${titleText}" akan langsung dipublikasikan dan tayang di website.`,
                     confirmLabel: 'Ya, Publikasikan',
                     onConfirm: () => {
-                        window.location.href = toggleUrl;
+                        window.submitPostForm(toggleUrl, { id: postId, redirect: 'draft' });
                     }
                 });
             };
@@ -432,8 +432,8 @@ if ($msg === 'draft_created') {
 
         const btnDelete = document.getElementById('btnActionDelete');
         if (btnDelete) {
-            const deleteUrl = `<?= base_url('controllers/BlogController.php?action=delete&id=') ?>${postId}&redirect=draft`;
-            btnDelete.href = deleteUrl;
+            const deleteUrl = `<?= base_url('controllers/BlogController.php?action=delete') ?>`;
+            btnDelete.href = '#';
             btnDelete.onclick = (e) => {
                 e.preventDefault();
                 const titleText = (BLOG_POSTS_DATA[postId] && BLOG_POSTS_DATA[postId].title) || postTitle || 'ini';
@@ -444,7 +444,7 @@ if ($msg === 'draft_created') {
                     description: `Draf artikel "${titleText}" akan dihapus permanen dari sistem.`,
                     confirmLabel: 'Ya, Hapus',
                     onConfirm: () => {
-                        window.location.href = deleteUrl;
+                        window.submitPostForm(deleteUrl, { id: postId, redirect: 'draft' });
                     }
                 });
             };

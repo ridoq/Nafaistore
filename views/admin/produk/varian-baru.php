@@ -705,6 +705,7 @@ $productImage = preg_replace('#^assets/#', '', $productImage);
 
                 try {
                     const body = new FormData();
+                    body.append('csrf_token', window.CSRF_TOKEN || '');
                     body.append('id', <?= json_encode($product['id']) ?>);
                     body.append('variant_id', variantId);
                     body.append('action', 'delete');
@@ -749,6 +750,7 @@ $productImage = preg_replace('#^assets/#', '', $productImage);
 
             try {
                 const body = new FormData(form);
+                body.append('csrf_token', window.CSRF_TOKEN || '');
                 const response = await fetch(ACTION_ENDPOINT, { method: 'POST', body });
                 const result = await response.json();
                 if (!response.ok || !result.ok) throw new Error(result.msg || 'Gagal menambahkan varian.');
@@ -783,6 +785,7 @@ $productImage = preg_replace('#^assets/#', '', $productImage);
 
             try {
                 const body = new FormData(form);
+                body.append('csrf_token', window.CSRF_TOKEN || '');
                 const response = await fetch(ACTION_ENDPOINT, { method: 'POST', body });
                 const result = await response.json();
                 if (!response.ok || !result.ok) throw new Error(result.msg || 'Gagal menyimpan perubahan.');

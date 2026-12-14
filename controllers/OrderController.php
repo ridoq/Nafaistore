@@ -38,10 +38,11 @@ class OrderController {
      */
     public function updateStatus() {
         require_auth();
-        $code = $_GET['code'] ?? $_POST['code'] ?? $_GET['id'] ?? '';
-        $statusParam = $_GET['status'] ?? $_POST['status'] ?? '';
-        $format = $_GET['format'] ?? $_POST['format'] ?? '';
+        $code = $_POST['code'] ?? $_GET['code'] ?? $_GET['id'] ?? '';
+        $statusParam = $_POST['status'] ?? $_GET['status'] ?? '';
+        $format = $_POST['format'] ?? $_GET['format'] ?? '';
         $isAjax = ($format === 'json') || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') || (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json'));
+        require_post_and_csrf($isAjax);
 
         $status = 'Menunggu';
         $updated = false;
@@ -103,6 +104,7 @@ class OrderController {
             || (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json'))
             || (($_GET['format'] ?? '') === 'json')
             || (($_POST['format'] ?? '') === 'json');
+        require_post_and_csrf($isAjax);
 
         if ($action === 'add') {
             $phone = $_POST['phone'] ?? $_GET['phone'] ?? '';
@@ -170,12 +172,7 @@ class OrderController {
      */
     public function prosesOrder() {
         header('Content-Type: application/json; charset=utf-8');
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo json_encode(['success' => false, 'message' => 'Metode request tidak diizinkan.']);
-            exit;
-        }
+        require_post_and_csrf(true);
 
         $raw = file_get_contents('php://input');
         $input = json_decode($raw, true);
@@ -376,8 +373,9 @@ class OrderController {
      */
     public function delete_order() {
         require_auth();
+        require_post_and_csrf(false);
         $code = trim($_POST['code'] ?? $_GET['code'] ?? '');
-        if ($code !== '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ($code !== '') {
             delete_order($code);
         }
         header('Location: ' . base_url('views/admin/pesanan/index.php?msg=deleted'));

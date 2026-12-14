@@ -52,6 +52,7 @@ $page_title = 'Masuk — NAFA iSTORE';
 
         <!-- Form -->
         <form action="<?= base_url('controllers/AuthController.php?action=login') ?>" method="POST" class="mt-6 space-y-4">
+            <?= csrf_field() ?>
             <?php if (!empty($_GET['redirect'])): ?>
                 <input type="hidden" name="redirect" value="<?= htmlspecialchars($_GET['redirect']) ?>" />
             <?php endif; ?>
