@@ -1088,6 +1088,30 @@ function get_public_db_products(): array {
 }
 
 /**
+ * Mencari satu produk yang sah tampil secara publik berdasarkan slug, product_id, atau used_id.
+ */
+function find_public_product_by_id(string $reqId, ?array $publicProducts = null): ?array {
+    $reqLower = strtolower(trim($reqId));
+    if ($reqLower === '') {
+        return null;
+    }
+    $list = $publicProducts ?? get_public_db_products();
+    foreach ($list as $pub) {
+        if (strtolower(trim((string)($pub['id'] ?? ''))) === $reqLower) {
+            return $pub;
+        }
+    }
+    foreach ($list as $pub) {
+        $prodId = strtolower(trim((string)($pub['product_id'] ?? '')));
+        $usedId = strtolower(trim((string)($pub['used_id'] ?? '')));
+        if ($prodId === $reqLower || (($pub['condition'] ?? '') === 'Second' && $usedId === $reqLower)) {
+            return $pub;
+        }
+    }
+    return null;
+}
+
+/**
  * Mengubah visibilitas tampil/sembunyi unit second di katalog publik.
  */
 function db_toggle_used_display(string $idOrSlug, bool $isDisplayed): bool {

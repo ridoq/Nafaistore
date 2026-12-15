@@ -222,22 +222,35 @@ class OrderController {
             exit;
         }
 
-        // Validasi minimal 6 jam dari jam solid saat ini (WIB)
+        // Validasi format tanggal Y-m-d & whitelist slot sesi jam gerai + minimal 6 jam (WIB)
         $tz = new \DateTimeZone('Asia/Jakarta');
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date, $tz);
+        if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Format tanggal pengambilan tidak valid (wajib YYYY-MM-DD).']);
+            exit;
+        }
+
+        $canonicalSlot = normalize_pickup_slot($time);
+        if ($canonicalSlot === null || preg_match('/^(\d{2}):(\d{2})/', $canonicalSlot, $mTime) !== 1) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Slot jam pengambilan tidak valid. Pilih salah satu sesi jam gerai resmi.']);
+            exit;
+        }
+        $time = $canonicalSlot;
+
         $nowSolid = (new \DateTimeImmutable('now', $tz))->setTime((int)(new \DateTimeImmutable('now', $tz))->format('H'), 0, 0);
         $minAllowed = $nowSolid->modify('+6 hours');
+        $slotHour = (int)$mTime[1];
+        $chosenDt = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', sprintf('%s %02d:00:00', $date, $slotHour), $tz);
 
-        if (preg_match('/^(\d{1,2}):/', $time, $mTime)) {
-            $slotHour = (int)$mTime[1];
-            $chosenDt = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', sprintf('%s %02d:00:00', $date, $slotHour), $tz);
-            if (!$chosenDt || $chosenDt < $minAllowed) {
-                http_response_code(400);
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Jadwal pengambilan minimal 6 jam dari jam pemesanan (paling cepat ' . $minAllowed->format('d/m/Y H:00') . ' WIB).'
-                ]);
-                exit;
-            }
+        if (!$chosenDt || $chosenDt < $minAllowed) {
+            http_response_code(400);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Jadwal pengambilan minimal 6 jam dari jam pemesanan (paling cepat ' . $minAllowed->format('d/m/Y H:00') . ' WIB).'
+            ]);
+            exit;
         }
 
         if (is_blacklisted($phone, $email)) {

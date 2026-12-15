@@ -448,6 +448,33 @@ function require_post_and_csrf(bool $forceJson = false): void {
 }
 
 /**
+ * Daftar slot jam pickup resmi gerai (sumber tunggal frontend & validasi backend)
+ */
+function get_allowed_pickup_slots(): array {
+    return [
+        '10:00 – 11:00',
+        '11:00 – 12:00',
+        '13:00 – 14:00',
+        '14:00 – 15:00',
+        '15:00 – 16:00',
+        '16:00 – 17:00',
+        '19:00 – 20:00',
+    ];
+}
+
+/**
+ * Menormalkan input sesi jam pickup dan mencocokkannya dengan whitelist gerai resmi
+ */
+function normalize_pickup_slot(string $rawTime): ?string {
+    $normalized = preg_replace('/\s*[-–—]\s*/u', ' – ', trim($rawTime));
+    if (!is_string($normalized) || $normalized === '') {
+        return null;
+    }
+    $allowed = get_allowed_pickup_slots();
+    return in_array($normalized, $allowed, true) ? $normalized : null;
+}
+
+/**
  * Meng-encode data PHP menjadi JSON aman untuk disisipkan langsung ke tag script HTML
  */
 function json_for_js($data): string {

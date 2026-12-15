@@ -811,17 +811,16 @@ class ProductController {
 // Router terpusat dengan pemisahan API publik & endpoint mutasi admin terproteksi
 $publicGetProducts = static function (): void {
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['success' => true, 'data' => get_db_products()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    echo json_encode(['success' => true, 'data' => get_public_db_products()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 };
 $publicGetProduct = static function (): void {
     header('Content-Type: application/json; charset=utf-8');
-    $id = $_GET['id'] ?? '';
-    $p = get_db_product_by_id($id);
-    if (!$p && empty($id)) {
-        $all = get_db_products();
-        $p = !empty($all) ? $all[0] : null;
-    }
+    $reqId = trim((string)($_GET['id'] ?? ''));
+    $publicProducts = get_public_db_products();
+    $p = $reqId === ''
+        ? (!empty($publicProducts) ? $publicProducts[0] : null)
+        : find_public_product_by_id($reqId, $publicProducts);
     echo json_encode(['success' => (bool)$p, 'data' => $p], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 };

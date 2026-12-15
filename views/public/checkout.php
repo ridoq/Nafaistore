@@ -10,16 +10,7 @@ $hasExplicitInvalidId = false;
 $allDbProducts = get_public_db_products();
 
 if ($reqId !== '') {
-    $reqLower = strtolower($reqId);
-    foreach ($allDbProducts as $pub) {
-        $pId = strtolower(trim((string)($pub['id'] ?? '')));
-        $prodId = strtolower(trim((string)($pub['product_id'] ?? '')));
-        $usedId = strtolower(trim((string)($pub['used_id'] ?? '')));
-        if ($pId === $reqLower || $prodId === $reqLower || (($pub['condition'] ?? '') === 'Second' && $usedId === $reqLower)) {
-            $targetProduct = $pub;
-            break;
-        }
-    }
+    $targetProduct = find_public_product_by_id($reqId, $allDbProducts);
     if (!$targetProduct) {
         $hasExplicitInvalidId = true;
     }
@@ -160,13 +151,9 @@ require_once APP_ROOT . '/views/includes/navbar.php';
                   <label class="text-xs font-medium text-neutral-500" for="fTime">Jam <span class="text-red-500">*</span></label>
                   <select id="fTime" class="mt-2 w-full rounded-2xl border border-silver-200 bg-white px-5 py-3 text-sm outline-none transition focus:border-ink">
                     <option value="">Pilih jam...</option>
-                    <option>10:00 – 11:00</option>
-                    <option>11:00 – 12:00</option>
-                    <option>13:00 – 14:00</option>
-                    <option>14:00 – 15:00</option>
-                    <option>15:00 – 16:00</option>
-                    <option>16:00 – 17:00</option>
-                    <option>19:00 – 20:00</option>
+                    <?php foreach (get_allowed_pickup_slots() as $slotOption): ?>
+                    <option><?= htmlspecialchars($slotOption, ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
                   </select>
                   <p class="err mt-1.5 hidden text-xs text-red-500">Pilih jam pengambilan.</p>
                 </div>
