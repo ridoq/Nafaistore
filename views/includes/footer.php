@@ -45,11 +45,10 @@ require_once __DIR__ . '/helpers.php';
                 </div>
             </div>
             <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-silver-200 pt-8 text-xs text-neutral-400 sm:flex-row">
-                <p>&copy; <?= date('Y') ?> NAFA iSTORE. Semua hak dilindungi.</p>
+                <p><span id="footerCopyrightSymbol" class="select-none">&copy;</span> <?= date('Y') ?> NAFA iSTORE. Semua hak dilindungi.</p>
                 <div class="flex flex-wrap items-center justify-center gap-6">
                     <button type="button" data-legal-modal="terms" class="cursor-pointer hover:text-ink transition">Syarat &amp; Ketentuan</button>
                     <button type="button" data-legal-modal="privacy" class="cursor-pointer hover:text-ink transition">Kebijakan Privasi</button>
-                    <a href="<?= base_url('index.php?page=login') ?>" class="hover:text-ink transition">Portal Staf</a>
                 </div>
             </div>
         </div>
@@ -258,6 +257,13 @@ require_once __DIR__ . '/helpers.php';
                     closeLegalModal();
                 }
             });
+
+            var copyrightTrigger = document.getElementById('footerCopyrightSymbol');
+            if (copyrightTrigger) {
+                copyrightTrigger.addEventListener('dblclick', function () {
+                    window.location.href = <?= json_encode(base_url('index.php?page=login'), JSON_UNESCAPED_SLASHES) ?>;
+                });
+            }
         })();
     </script>
 
