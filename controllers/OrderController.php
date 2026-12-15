@@ -186,11 +186,16 @@ class OrderController {
         $note = trim($input['note'] ?? '');
         $date = trim($input['date'] ?? '');
         $time = trim($input['time'] ?? '');
-        $productName = trim($input['product_name'] ?? 'iPhone');
-        $storage = trim($input['storage'] ?? '128GB');
-        $color = trim($input['color'] ?? 'Default');
-        $qty = max(1, (int) ($input['qty'] ?? 1));
-        $price = (float) ($input['price'] ?? 0);
+        $productName = trim($input['product_name'] ?? '');
+        $storage = trim($input['storage'] ?? '');
+        $color = trim($input['color'] ?? '');
+        $rawQty = $input['qty'] ?? 1;
+        if (!is_numeric($rawQty) || (int)$rawQty < 1 || (int)$rawQty > 100) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Jumlah unit pesanan harus antara 1 sampai 100 unit.']);
+            exit;
+        }
+        $qty = (int)$rawQty;
 
         if (mb_strlen($name) < 3) {
             http_response_code(400);
@@ -252,20 +257,20 @@ class OrderController {
             'pickup_date' => $date,
             'pickup_time' => $time,
             'product_id' => trim((string)($input['product_id'] ?? $_POST['product_id'] ?? '')),
+            'variant_id' => (int)($input['variant_id'] ?? $_POST['variant_id'] ?? 0),
             'used_id' => (int)($input['used_id'] ?? $_POST['used_id'] ?? 0),
             'condition' => trim((string)($input['condition'] ?? $_POST['condition'] ?? '')),
             'product_name' => $productName,
             'storage' => $storage,
             'color' => $color,
-            'qty' => $qty,
-            'price' => $price
+            'qty' => $qty
         ]);
 
         if (!empty($newOrder['__conflict'])) {
-            http_response_code(409);
+            http_response_code((int)($newOrder['http_status'] ?? 409));
             echo json_encode([
                 'success' => false,
-                'message' => $newOrder['message'] ?? 'Unit second ini sudah dipesan oleh pelanggan lain.'
+                'message' => $newOrder['message'] ?? 'Unit atau varian ini sedang tidak tersedia.'
             ]);
             exit;
         }

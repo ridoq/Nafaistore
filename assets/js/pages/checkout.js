@@ -519,6 +519,13 @@ function submitPickupOrderRequest(ctx) {
     submitBtn.textContent = "Memproses Pesanan...";
   }
 
+  const matchedVariant = Array.isArray(product?.variants)
+    ? product.variants.find(v =>
+        String(v.storage || "").trim().toLowerCase() === String(selectedStorage || "").trim().toLowerCase() &&
+        String(v.color || "").trim().toLowerCase() === String(selectedColor || "").trim().toLowerCase()
+      )
+    : null;
+
   const endpoint = window.__ORDER_ENDPOINT__ || "controllers/OrderController.php?action=create_order";
   fetch(endpoint, {
     method: "POST",
@@ -534,20 +541,23 @@ function submitPickupOrderRequest(ctx) {
       date,
       time,
       product_id: product.id || "",
+      variant_id: matchedVariant ? Number(matchedVariant.id || 0) : 0,
       used_id: product.used_id || 0,
       condition: product.condition || "Baru",
       product_name: product.name,
       storage: selectedStorage,
       color: selectedColor,
-      qty: qtyParam,
-      price: totalAmount
+      qty: qtyParam
     })
   })
-    .then(res => res.json())
-    .then(data => {
-      if (!data || !data.success) {
+    .then(async res => {
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.success) {
         throw new Error(data?.message || "Gagal menyimpan pesanan.");
       }
+      return data;
+    })
+    .then(data => {
 
       const order = data.order;
       lastConfirmedOrder = order;
