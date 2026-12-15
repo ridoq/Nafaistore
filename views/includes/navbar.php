@@ -33,8 +33,10 @@ if ($current_page === '' || $current_page === 'index') {
                 <button
                     type="button"
                     id="navProductBtn"
+                    aria-haspopup="true"
                     aria-expanded="false"
-                    class="inline-flex items-center gap-1.5 <?= in_array($current_page, ['iphone', 'katalog', 'iphone-second', 'produk'], true) ? 'font-semibold text-ink' : 'transition hover:text-ink' ?> py-2 text-[15px] font-medium text-neutral-600 focus:outline-none cursor-pointer"
+                    aria-controls="navProductMenu"
+                    class="inline-flex items-center gap-1.5 <?= in_array($current_page, ['iphone', 'katalog', 'iphone-second', 'produk'], true) ? 'font-semibold text-ink' : 'transition hover:text-ink' ?> py-2 text-[15px] font-medium text-neutral-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 rounded-lg px-1 cursor-pointer"
                 >
                     <span>Produk</span>
                     <svg id="navProductChevron" class="h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 group-hover:rotate-180 group-hover:text-ink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -45,18 +47,22 @@ if ($current_page === '' || $current_page === 'index') {
                 <!-- Dropdown Popover Menu -->
                 <div
                     id="navProductMenu"
+                    role="menu"
+                    aria-labelledby="navProductBtn"
                     class="invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute left-0 top-full pt-2 w-48 transition-all duration-200 z-50 pointer-events-none group-hover:pointer-events-auto"
                 >
                     <div class="rounded-2xl border border-silver-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
                         <a
                             href="<?= base_url('index.php?page=iphone') ?>"
-                            class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-silver-100 hover:text-ink <?= $current_page === 'iphone' ? 'bg-cream text-ink' : '' ?>"
+                            role="menuitem"
+                            class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-silver-100 hover:text-ink focus:bg-silver-100 focus:text-ink focus:outline-none <?= $current_page === 'iphone' ? 'bg-cream text-ink' : '' ?>"
                         >
                             <span>iPhone New</span>
                         </a>
                         <a
                             href="<?= base_url('index.php?page=iphone-second') ?>"
-                            class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-silver-100 hover:text-ink <?= in_array($current_page, ['iphone-second', 'katalog'], true) ? 'bg-cream text-ink' : '' ?>"
+                            role="menuitem"
+                            class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-silver-100 hover:text-ink focus:bg-silver-100 focus:text-ink focus:outline-none <?= in_array($current_page, ['iphone-second', 'katalog'], true) ? 'bg-cream text-ink' : '' ?>"
                         >
                             <span>iPhone Second</span>
                         </a>
@@ -71,7 +77,7 @@ if ($current_page === '' || $current_page === 'index') {
         <!-- Action / CTA & Mobile Menu Toggle -->
         <div class="flex items-center gap-2">
             <a href="<?= base_url('index.php?page=kontak') ?>" class="hidden rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 md:inline-block">Kunjungi Toko</a>
-            <button id="menuBtn" class="grid h-11 w-11 place-items-center rounded-full border border-silver-300 md:hidden" aria-label="Menu">
+            <button id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" class="grid h-11 w-11 place-items-center rounded-full border border-silver-300 md:hidden" aria-label="Menu">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
         </div>

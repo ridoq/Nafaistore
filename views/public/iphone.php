@@ -129,7 +129,7 @@ require_once APP_ROOT . '/views/includes/navbar.php';
     </section>
 
     <!-- ══════════ SERIES FILTER TABS / PILLS ══════════ -->
-    <div class="border-b border-silver-200 bg-white sticky top-16 z-30 shadow-2xs backdrop-blur-md bg-white/90">
+    <div id="iphoneSeriesStickyBar" class="border-b border-silver-200 sticky top-[76px] z-30 shadow-2xs backdrop-blur-md bg-white/95">
         <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                 <a

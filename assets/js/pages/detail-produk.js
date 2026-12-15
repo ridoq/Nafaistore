@@ -70,7 +70,17 @@ function initPage() {
   document.title = `${product.name} — NAFA iSTORE`;
   if (bcName) bcName.textContent = product.name;
   if (pName) pName.textContent = product.name;
-  if (pSubtitle) pSubtitle.textContent = "Resmi ibox";
+  if (pSubtitle) {
+    const isSecond = String(product.condition || "").toLowerCase() === "second";
+    if (isSecond) {
+      const bh = String(product.battery_health || (product.specs && product.specs["Battery Health"]) || "").trim();
+      const grade = String(product.condition_grade || product.badge || "").trim();
+      const parts = ["Unit Second Original", grade ? `Kondisi ${grade}` : "", bh ? `BH ${bh}` : ""].filter(Boolean);
+      pSubtitle.textContent = parts.join(" · ");
+    } else {
+      pSubtitle.textContent = "Unit Baru · Garansi Resmi";
+    }
+  }
   if (pDesc) pDesc.textContent = product.desc || `${product.name} original bergaransi resmi di NAFA iSTORE.`;
 
   // Spesifikasi
