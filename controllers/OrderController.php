@@ -383,22 +383,15 @@ class OrderController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'OrderController.php') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-    $controller = new OrderController();
-    if ($action === 'delete_order') {
-        $controller->delete_order();
-    }
-    if ($action === 'update_status') {
-        $controller->updateStatus();
-    } elseif ($action === 'blacklist' || $action === 'blacklist_action') {
-        $controller->blacklistAction();
-    } elseif ($action === 'create_order' || $action === 'proses_order') {
-        $controller->prosesOrder();
-    } elseif ($action === 'check_customer') {
-        $controller->checkCustomer();
-    } else {
-        $controller->index();
-    }
-}
+// Router terpusat dengan middleware autentikasi, role, HTTP method, & CSRF
+dispatch_controller_routes(OrderController::class, __FILE__, [
+    'index'            => ['handler' => 'index'],
+    'detail'           => ['handler' => 'detail'],
+    'update_status'    => ['handler' => 'updateStatus', 'post' => true, 'csrf' => true],
+    'blacklist'        => ['handler' => 'blacklistAction', 'post' => true, 'csrf' => true],
+    'blacklist_action' => ['handler' => 'blacklistAction', 'post' => true, 'csrf' => true],
+    'delete_order'     => ['handler' => 'delete_order', 'post' => true, 'csrf' => true, 'json' => false],
+    'create_order'     => ['handler' => 'prosesOrder', 'auth' => false, 'post' => true, 'csrf' => true, 'json' => true],
+    'proses_order'     => ['handler' => 'prosesOrder', 'auth' => false, 'post' => true, 'csrf' => true, 'json' => true],
+    'check_customer'   => ['handler' => 'checkCustomer', 'auth' => false, 'json' => true],
+], 'index', ['auth' => ['super_admin', 'admin']]);

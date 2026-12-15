@@ -808,39 +808,40 @@ class ProductController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ProductController.php') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-
-    // Public API endpoints (bebas diakses tanpa login admin)
-    if ($action === 'get_products' || $action === 'api_products') {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['success' => true, 'data' => get_db_products()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        exit;
-    } elseif ($action === 'get_product') {
-        header('Content-Type: application/json; charset=utf-8');
-        $id = $_GET['id'] ?? '';
-        $p = get_db_product_by_id($id);
-        if (!$p && empty($id)) {
-            $all = get_db_products();
-            $p = !empty($all) ? $all[0] : null;
-        }
-        echo json_encode(['success' => (bool)$p, 'data' => $p], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        exit;
+// Router terpusat dengan pemisahan API publik & endpoint mutasi admin terproteksi
+$publicGetProducts = static function (): void {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => true, 'data' => get_db_products()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+};
+$publicGetProduct = static function (): void {
+    header('Content-Type: application/json; charset=utf-8');
+    $id = $_GET['id'] ?? '';
+    $p = get_db_product_by_id($id);
+    if (!$p && empty($id)) {
+        $all = get_db_products();
+        $p = !empty($all) ? $all[0] : null;
     }
+    echo json_encode(['success' => (bool)$p, 'data' => $p], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+};
 
-    $controller = new ProductController();
-    if ($action === 'create_baru' || $action === 'create_second' || $action === 'update_baru' || $action === 'update_second' || $action === 'proses') {
-        $controller->proses();
-    } elseif ($action === 'hapus' || $action === 'delete') {
-        $controller->hapus();
-    } elseif ($action === 'update_stok') {
-        $controller->updateStok();
-    } elseif ($action === 'varian_action') {
-        $controller->varianAction();
-    } elseif ($action === 'toggle_display_second') {
-        $controller->toggleDisplaySecond();
-    } else {
-        $controller->index();
-    }
-}
+dispatch_controller_routes(ProductController::class, __FILE__, [
+    'get_products'          => ['callable' => $publicGetProducts, 'auth' => false, 'json' => true],
+    'api_products'          => ['callable' => $publicGetProducts, 'auth' => false, 'json' => true],
+    'get_product'           => ['callable' => $publicGetProduct, 'auth' => false, 'json' => true],
+    'index'                 => ['handler' => 'index'],
+    'baru'                  => ['handler' => 'baru'],
+    'second'                => ['handler' => 'second'],
+    'second_terjual'        => ['handler' => 'secondTerjual'],
+    'create_baru'           => ['handler' => 'proses', 'post' => true, 'csrf' => true, 'json' => false],
+    'create_second'         => ['handler' => 'proses', 'post' => true, 'csrf' => true, 'json' => false],
+    'update_baru'           => ['handler' => 'proses', 'post' => true, 'csrf' => true, 'json' => false],
+    'update_second'         => ['handler' => 'proses', 'post' => true, 'csrf' => true, 'json' => false],
+    'proses'                => ['handler' => 'proses', 'post' => true, 'csrf' => true, 'json' => false],
+    'hapus'                 => ['handler' => 'hapus', 'post' => true, 'csrf' => true, 'json' => false],
+    'delete'                => ['handler' => 'hapus', 'post' => true, 'csrf' => true, 'json' => false],
+    'update_stok'           => ['handler' => 'updateStok', 'post' => true, 'csrf' => true, 'json' => true],
+    'varian_action'         => ['handler' => 'varianAction', 'post' => true, 'csrf' => true, 'json' => true],
+    'toggle_display_second' => ['handler' => 'toggleDisplaySecond', 'post' => true, 'csrf' => true, 'json' => false],
+], 'index', ['auth' => ['super_admin', 'admin']]);

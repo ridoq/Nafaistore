@@ -161,17 +161,12 @@ class AuthController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'AuthController.php') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-    $controller = new AuthController();
-    if ($action === 'login' || $action === 'authenticate') {
-        $controller->authenticate();
-    } elseif ($action === 'change_password') {
-        $controller->changePassword();
-    } elseif ($action === 'logout') {
-        $controller->logout();
-    } else {
-        $controller->login();
-    }
-}
+// Router terpusat dengan middleware CSRF & metode HTTP
+dispatch_controller_routes(AuthController::class, __FILE__, [
+    'login'           => ['handler' => 'authenticate', 'post' => true, 'csrf' => true],
+    'authenticate'    => ['handler' => 'authenticate', 'post' => true, 'csrf' => true],
+    'change_password' => ['handler' => 'changePassword', 'auth' => ['super_admin', 'admin'], 'post' => true, 'csrf' => true],
+    'update_profile'  => ['handler' => 'updateProfile', 'auth' => ['super_admin', 'admin'], 'post' => true, 'csrf' => true],
+    'logout'          => ['handler' => 'logout', 'post' => true, 'csrf' => true],
+    'login_page'      => ['handler' => 'login'],
+], 'login_page', ['auth' => false]);

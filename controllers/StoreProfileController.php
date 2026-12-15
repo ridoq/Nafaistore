@@ -92,8 +92,9 @@ class StoreProfileController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'StoreProfileController.php') {
-    $controller = new StoreProfileController();
-    $controller->proses();
-}
+// Router terpusat khusus Super Admin
+dispatch_controller_routes(StoreProfileController::class, __FILE__, [
+    'index'  => ['handler' => 'index'],
+    'update' => ['handler' => 'update', 'post' => true, 'csrf' => true, 'json' => false],
+    'proses' => ['handler' => 'proses'],
+], 'proses', ['auth' => ['super_admin']]);

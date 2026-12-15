@@ -46,11 +46,15 @@ function require_auth($allowed_roles = ['super_admin', 'admin'])
     if (must_change_password_active()) {
         $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
         $action = $_GET['action'] ?? $_POST['action'] ?? '';
-        $isProfilAkunPage = (strpos($scriptName, '/views/admin/profil-akun/index.php') !== false);
+        $routePage = strtolower(trim((string)($_GET['page'] ?? ''), "/ \t\n\r\0\x0B"));
+        $routeController = strtolower(trim((string)($_GET['controller'] ?? '')));
+        $isProfilAkunPage = (strpos($scriptName, '/views/admin/profil-akun/index.php') !== false)
+            || ($routePage === 'admin/profil-akun');
         $isAllowedAuthAction = (
-            strpos($scriptName, '/controllers/AuthController.php') !== false
+            (strpos($scriptName, '/controllers/AuthController.php') !== false
+                || ($routePage === 'action' && $routeController === 'auth'))
             && in_array($action, ['change_password', 'update_profile', 'logout'], true)
-        );
+        ) || ($routePage === 'logout');
 
         if (!$isProfilAkunPage && !$isAllowedAuthAction) {
             header('Location: ' . base_url('views/admin/profil-akun/index.php?force_pw=1'));

@@ -213,21 +213,15 @@ class UserController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'UserController.php') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-    $controller = new UserController();
-    if ($action === 'create' || $action === 'store') {
-        $controller->store();
-    } elseif ($action === 'reset_password') {
-        $controller->resetPassword($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'edit' || $action === 'update') {
-        $controller->update($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'delete') {
-        $controller->delete($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'toggle_blacklist') {
-        $controller->toggleBlacklist();
-    } else {
-        $controller->index();
-    }
-}
+// Router terpusat dengan kebijakan role Super Admin vs Staff Admin
+$userIdArg = static fn(): array => [$_POST['id'] ?? $_GET['id'] ?? null];
+dispatch_controller_routes(UserController::class, __FILE__, [
+    'index'            => ['handler' => 'index'],
+    'create'           => ['handler' => 'store', 'auth' => ['super_admin'], 'post' => true, 'csrf' => true, 'json' => false],
+    'store'            => ['handler' => 'store', 'auth' => ['super_admin'], 'post' => true, 'csrf' => true, 'json' => false],
+    'reset_password'   => ['handler' => 'resetPassword', 'auth' => ['super_admin'], 'post' => true, 'csrf' => true, 'json' => false, 'args' => $userIdArg],
+    'edit'             => ['handler' => 'update', 'auth' => ['super_admin'], 'args' => $userIdArg],
+    'update'           => ['handler' => 'update', 'auth' => ['super_admin'], 'args' => $userIdArg],
+    'delete'           => ['handler' => 'delete', 'auth' => ['super_admin'], 'post' => true, 'csrf' => true, 'json' => false, 'args' => $userIdArg],
+    'toggle_blacklist' => ['handler' => 'toggleBlacklist', 'auth' => ['super_admin', 'admin'], 'post' => true, 'csrf' => true, 'json' => false],
+], 'index', ['auth' => ['super_admin', 'admin']]);

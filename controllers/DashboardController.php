@@ -25,3 +25,7 @@ class DashboardController {
         require __DIR__ . '/../views/admin/index.php';
     }
 }
+
+dispatch_controller_routes(DashboardController::class, __FILE__, [
+    'index' => ['handler' => 'index'],
+], 'index', ['auth' => ['super_admin', 'admin']]);

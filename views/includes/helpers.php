@@ -430,41 +430,20 @@ function verify_csrf_token(?string $token = null): bool {
  * Menegakkan metode HTTP POST dan validasi CSRF token pada endpoint mutasi
  */
 function require_post_and_csrf(bool $forceJson = false): void {
-    $isAjax = $forceJson
-        || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
-        || str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
-        || (($_POST['format'] ?? $_GET['format'] ?? '') === 'json');
+    $isAjax = is_json_request($forceJson);
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-        http_response_code(405);
-        if ($isAjax) {
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
-                'ok' => false,
-                'success' => false,
-                'msg' => 'Metode request tidak diizinkan (wajib POST).',
-                'message' => 'Metode request tidak diizinkan (wajib POST).',
-            ], JSON_UNESCAPED_UNICODE);
-        } else {
-            echo 'Metode request tidak diizinkan. Aksi perubahan data wajib dikirim melalui metode HTTP POST.';
-        }
-        exit;
+        $msg = $isAjax
+            ? 'Metode request tidak diizinkan (wajib POST).'
+            : 'Metode request tidak diizinkan. Aksi perubahan data wajib dikirim melalui metode HTTP POST.';
+        send_middleware_error(405, $msg, $isAjax);
     }
 
     if (!verify_csrf_token()) {
-        http_response_code(403);
-        if ($isAjax) {
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
-                'ok' => false,
-                'success' => false,
-                'msg' => 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Muat ulang halaman.',
-                'message' => 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Muat ulang halaman.',
-            ], JSON_UNESCAPED_UNICODE);
-        } else {
-            echo 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Silakan kembali dan muat ulang halaman.';
-        }
-        exit;
+        $msg = $isAjax
+            ? 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Muat ulang halaman.'
+            : 'Token keamanan (CSRF) tidak valid atau sesi kedaluwarsa. Silakan kembali dan muat ulang halaman.';
+        send_middleware_error(403, $msg, $isAjax);
     }
 }
 
@@ -477,3 +456,5 @@ function json_for_js($data): string {
         JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
     );
 }
+
+require_once __DIR__ . '/request-middleware.php';

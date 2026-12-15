@@ -227,21 +227,15 @@ class BlogController {
     }
 }
 
-// Router langsung jika controller dipanggil melalui HTTP endpoint
-if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'BlogController.php') {
-    $action = $_GET['action'] ?? $_POST['action'] ?? '';
-    $controller = new BlogController();
-    if ($action === 'create' || $action === 'store') {
-        $controller->store();
-    } elseif ($action === 'update' || $action === 'edit') {
-        $controller->update($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'toggle_status') {
-        $controller->toggleStatus($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'delete') {
-        $controller->delete($_POST['id'] ?? $_GET['id'] ?? null);
-    } elseif ($action === 'draft') {
-        $controller->draft();
-    } else {
-        $controller->index();
-    }
-}
+// Router terpusat dengan middleware autentikasi staf & CSRF
+$idArg = static fn(): array => [$_POST['id'] ?? $_GET['id'] ?? null];
+dispatch_controller_routes(BlogController::class, __FILE__, [
+    'index'         => ['handler' => 'index'],
+    'draft'         => ['handler' => 'draft'],
+    'create'        => ['handler' => 'store', 'post' => true, 'csrf' => true],
+    'store'         => ['handler' => 'store', 'post' => true, 'csrf' => true],
+    'update'        => ['handler' => 'update', 'post' => true, 'csrf' => true, 'args' => $idArg],
+    'edit'          => ['handler' => 'update', 'post' => true, 'csrf' => true, 'args' => $idArg],
+    'toggle_status' => ['handler' => 'toggleStatus', 'post' => true, 'csrf' => true, 'args' => $idArg],
+    'delete'        => ['handler' => 'delete', 'post' => true, 'csrf' => true, 'args' => $idArg],
+], 'index', ['auth' => ['super_admin', 'admin']]);
