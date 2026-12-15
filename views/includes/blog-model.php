@@ -44,6 +44,31 @@ function save_blog_posts_to_json(array $posts): bool {
 /**
  * Mengambil daftar artikel blog dengan dukungan filter status & pencarian dari PostgreSQL
  */
+/**
+ * Memetakan baris PostgreSQL blog_posts ke format array seragam berdasarkan kolom `status`.
+ */
+function _map_blog_post_row(array $r): array {
+    $rawStatus = strtolower(trim((string)($r['status'] ?? 'published')));
+    $status = ($rawStatus === 'draft') ? 'draft' : 'published';
+    $isPublished = ($status === 'published');
+    return [
+        'id' => (int) ($r['id'] ?? 0),
+        'author_id' => 1,
+        'author_name' => 'Admin NAFA iSTORE',
+        'title' => $r['title'] ?? '',
+        'slug' => make_blog_slug($r['title'] ?? ''),
+        'category' => $r['category'] ?? 'Panduan',
+        'status' => $status,
+        'is_published' => $isPublished,
+        'cover_image' => $r['cover_image'] ?? 'assets/img/blog/default.webp',
+        'excerpt' => mb_substr(strip_tags($r['content'] ?? ''), 0, 160) . '...',
+        'content' => $r['content'] ?? '',
+        'read_time' => calculate_read_time($r['content'] ?? ''),
+        'created_at' => $r['created_at'] ?? date('Y-m-d H:i:s'),
+        'updated_at' => $r['updated_at'] ?? date('Y-m-d H:i:s'),
+    ];
+}
+
 function get_blog_posts(?string $status = null, ?string $search = null): array {
     $pdo = getDB();
     if (!$pdo instanceof PDO) {
@@ -56,9 +81,9 @@ function get_blog_posts(?string $status = null, ?string $search = null): array {
         $params = [];
 
         if ($status === 'published') {
-            $where[] = "is_published = TRUE";
+            $where[] = "status = 'published'";
         } elseif ($status === 'draft') {
-            $where[] = "is_published = FALSE";
+            $where[] = "status = 'draft'";
         }
 
         if (!empty($search)) {
@@ -81,25 +106,7 @@ function get_blog_posts(?string $status = null, ?string $search = null): array {
             return [];
         }
 
-        return array_map(static function($r) {
-            $isPublished = (bool)($r['is_published'] ?? true);
-            return [
-                'id' => (int) $r['id'],
-                'author_id' => 1,
-                'author_name' => 'Admin NAFA iSTORE',
-                'title' => $r['title'] ?? '',
-                'slug' => make_blog_slug($r['title'] ?? ''),
-                'category' => $r['category'] ?? 'Panduan',
-                'status' => $isPublished ? 'published' : 'draft',
-                'is_published' => $isPublished,
-                'cover_image' => $r['cover_image'] ?? 'assets/img/blog/default.webp',
-                'excerpt' => mb_substr(strip_tags($r['content'] ?? ''), 0, 160) . '...',
-                'content' => $r['content'] ?? '',
-                'read_time' => calculate_read_time($r['content'] ?? ''),
-                'created_at' => $r['created_at'] ?? date('Y-m-d H:i:s'),
-                'updated_at' => $r['updated_at'] ?? date('Y-m-d H:i:s'),
-            ];
-        }, $rows);
+        return array_map('_map_blog_post_row', $rows);
     } catch (\Throwable $e) {
         return [];
     }
@@ -138,23 +145,7 @@ function get_blog_post_by_id($id): ?array {
 
         $r = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($r) {
-            $isPublished = (bool)($r['is_published'] ?? true);
-            return [
-                'id' => (int) $r['id'],
-                'author_id' => 1,
-                'author_name' => 'Admin NAFA iSTORE',
-                'title' => $r['title'] ?? '',
-                'slug' => make_blog_slug($r['title'] ?? ''),
-                'category' => $r['category'] ?? 'Panduan',
-                'status' => $isPublished ? 'published' : 'draft',
-                'is_published' => $isPublished,
-                'cover_image' => $r['cover_image'] ?? 'assets/img/blog/default.webp',
-                'excerpt' => mb_substr(strip_tags($r['content'] ?? ''), 0, 160) . '...',
-                'content' => $r['content'] ?? '',
-                'read_time' => calculate_read_time($r['content'] ?? ''),
-                'created_at' => $r['created_at'] ?? date('Y-m-d H:i:s'),
-                'updated_at' => $r['updated_at'] ?? date('Y-m-d H:i:s'),
-            ];
+            return _map_blog_post_row($r);
         }
     } catch (\Throwable $e) {}
 
@@ -171,8 +162,8 @@ function count_blog_posts_by_status(): array {
             $stmt = $pdo->query("
                 SELECT 
                     COUNT(*) AS all_posts,
-                    COUNT(CASE WHEN is_published = TRUE THEN 1 END) AS published,
-                    COUNT(CASE WHEN is_published = FALSE THEN 1 END) AS draft
+                    COUNT(CASE WHEN status = 'published' THEN 1 END) AS published,
+                    COUNT(CASE WHEN status = 'draft' THEN 1 END) AS draft
                 FROM blog_posts
             ");
             $res = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -234,21 +225,20 @@ function save_blog_post(array $data, ?int $id = null): array {
 
     if ($pdo instanceof PDO) {
         try {
-            $isPubBool = $isPublished ? true : false;
             if ($id !== null && $id > 0) {
                 $stmtOld = $pdo->prepare("SELECT cover_image FROM blog_posts WHERE id = ? LIMIT 1");
                 $stmtOld->execute([$id]);
                 $oldCover = (string)($stmtOld->fetchColumn() ?: '');
 
-                $stmt = $pdo->prepare("UPDATE blog_posts SET title = ?, category = ?, content = ?, cover_image = ?, is_published = ?, updated_at = NOW() WHERE id = ?");
-                $stmt->execute([$title, $category, $content, $coverImage, $isPubBool ? 'true' : 'false', $id]);
+                $stmt = $pdo->prepare("UPDATE blog_posts SET title = ?, category = ?, content = ?, cover_image = ?, status = ?, updated_at = NOW() WHERE id = ?");
+                $stmt->execute([$title, $category, $content, $coverImage, $status, $id]);
 
                 if ($oldCover !== '' && $oldCover !== $coverImage && function_exists('delete_unused_uploaded_image')) {
                     delete_unused_uploaded_image($pdo, $oldCover);
                 }
             } else {
-                $stmt = $pdo->prepare("INSERT INTO blog_posts (title, category, is_published, cover_image, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) RETURNING id");
-                $stmt->execute([$title, $category, $isPubBool ? 'true' : 'false', $coverImage, $content]);
+                $stmt = $pdo->prepare("INSERT INTO blog_posts (title, category, status, cover_image, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) RETURNING id");
+                $stmt->execute([$title, $category, $status, $coverImage, $content]);
                 $newId = $stmt->fetchColumn();
                 if ($newId) {
                     $savedPost['id'] = (int)$newId;
@@ -269,14 +259,13 @@ function toggle_blog_status(int $id): string {
 
     if ($pdo instanceof PDO) {
         try {
-            $stmt = $pdo->prepare("SELECT is_published FROM blog_posts WHERE id = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT status FROM blog_posts WHERE id = ? LIMIT 1");
             $stmt->execute([$id]);
-            $current = $stmt->fetchColumn();
-            $newBool = ($current === true || $current === 't' || $current === 1 || $current === '1') ? false : true;
-            $newStatus = $newBool ? 'published' : 'draft';
+            $current = strtolower(trim((string)$stmt->fetchColumn()));
+            $newStatus = ($current === 'published') ? 'draft' : 'published';
 
-            $stmtUpd = $pdo->prepare("UPDATE blog_posts SET is_published = ?, updated_at = NOW() WHERE id = ?");
-            $stmtUpd->execute([$newBool ? 'true' : 'false', $id]);
+            $stmtUpd = $pdo->prepare("UPDATE blog_posts SET status = ?, updated_at = NOW() WHERE id = ?");
+            $stmtUpd->execute([$newStatus, $id]);
         } catch (\Throwable $e) {}
     }
 

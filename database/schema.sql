@@ -206,7 +206,6 @@ CREATE TABLE blog_posts (
     title VARCHAR(255) NOT NULL,
     category VARCHAR(50) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'published' CONSTRAINT chk_blog_posts_status CHECK (status IN ('published', 'draft')), -- 'published', 'draft'
-    is_published BOOLEAN NOT NULL DEFAULT TRUE,
     cover_image VARCHAR(255) NULL,
     content TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

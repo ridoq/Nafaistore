@@ -39,7 +39,12 @@ function get_orders(): array
                     s.staff_role,
                     s.created_at,
                     s.updated_at,
+                    s.total_qty,
+                    s.total_item_lines,
                     s.total_harga,
+                    oi.product_id,
+                    oi.variant_id,
+                    oi.used_product_id,
                     oi.qty,
                     oi.unit_price,
                     oi.item_type,
@@ -47,7 +52,13 @@ function get_orders(): array
                     COALESCE(pv.storage, up.storage, '128GB') AS storage,
                     COALESCE(pv.color_name, up.color_name, 'Standard') AS color
                 FROM v_orders_summary s
-                LEFT JOIN order_items oi ON s.order_id = oi.order_id
+                LEFT JOIN LATERAL (
+                    SELECT oi.product_id, oi.variant_id, oi.used_product_id, oi.qty, oi.unit_price, oi.item_type
+                    FROM order_items oi
+                    WHERE oi.order_id = s.order_id
+                    ORDER BY oi.id ASC
+                    LIMIT 1
+                ) oi ON TRUE
                 LEFT JOIN products p ON oi.product_id = p.id
                 LEFT JOIN product_variants pv ON oi.variant_id = pv.id
                 LEFT JOIN used_products up ON oi.used_product_id = up.id
@@ -64,13 +75,17 @@ function get_orders(): array
                         'customer_name' => $r['customer_nama'] ?? 'Pelanggan',
                         'customer_phone' => $r['customer_whatsapp'] ?? '',
                         'customer_email' => $r['customer_email'] ?? '',
+                        'product_id' => !empty($r['product_id']) ? (int)$r['product_id'] : null,
+                        'variant_id' => !empty($r['variant_id']) ? (int)$r['variant_id'] : null,
+                        'used_product_id' => !empty($r['used_product_id']) ? (int)$r['used_product_id'] : null,
                         'product_name' => $r['product_name'] ?? 'iPhone',
                         'storage' => $r['storage'] ?? '128GB',
                         'color' => $r['color'] ?? 'Standard',
                         'item_type' => $r['item_type'] ?? 'Baru',
                         'price' => (float) ($r['total_harga'] ?? 0),
                         'unit_price' => (float) ($r['unit_price'] ?? $r['total_harga'] ?? 0),
-                        'qty' => (int) ($r['qty'] ?? 1),
+                        'qty' => (int) ($r['total_qty'] ?? $r['qty'] ?? 1),
+                        'item_lines' => (int) ($r['total_item_lines'] ?? 1),
                         'pickup_date' => $r['tanggal_kunjungan'] ?? date('Y-m-d'),
                         'pickup_time' => $r['sesi_jam'] ?? '14:00 – 15:00',
                         'tipe_pemesanan' => $r['tipe_pemesanan'] ?? 'store_pickup',
@@ -172,7 +187,7 @@ function save_order(array $data): array
         ];
     }
 
-    $code = 'NF-' . date('ymd') . '-' . strtoupper(substr(uniqid(), -3));
+    $code = 'NF-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
     $rawQty = (int) ($data['qty'] ?? 1);
     $reqQty = max(1, $rawQty);
 
@@ -475,6 +490,7 @@ function save_order(array $data): array
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
+        error_log('[NAFA iSTORE save_order] ' . $e->getMessage());
         return [
             '__conflict' => true,
             'http_status' => 500,

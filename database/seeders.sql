@@ -433,8 +433,8 @@ ON CONFLICT (id) DO UPDATE SET qty = EXCLUDED.qty, unit_price = EXCLUDED.unit_pr
 -- ---------------------------------------------------------------------
 -- 11. TABEL: blog_posts (Artikel Edukasi, Panduan & Tips)
 -- ---------------------------------------------------------------------
-INSERT INTO blog_posts (id, title, category, status, is_published, cover_image, content, created_at, updated_at) VALUES
-    (1, 'Cara Merawat Battery Health iPhone Biar Awet Lebih dari 2 Tahun', 'Perawatan', 'published', TRUE, 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=1200&q=80&auto=format&fit=crop', 'Baterai iPhone memang dirancang untuk bertahan lama, tapi cara kita menggunakannya menentukan seberapa cepat Battery Health-nya turun. Berikut kebiasaan yang kami rekomendasikan ke semua pelanggan:
+INSERT INTO blog_posts (id, title, category, status, cover_image, content, created_at, updated_at) VALUES
+    (1, 'Cara Merawat Battery Health iPhone Biar Awet Lebih dari 2 Tahun', 'Perawatan', 'published', 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=1200&q=80&auto=format&fit=crop', 'Baterai iPhone memang dirancang untuk bertahan lama, tapi cara kita menggunakannya menentukan seberapa cepat Battery Health-nya turun. Berikut kebiasaan yang kami rekomendasikan ke semua pelanggan:
 
 ## 1. Jaga suhu, jangan sampai panas
 Musuh terbesar baterai lithium-ion adalah panas ekstrem. Hindari meninggalkan iPhone di dashboard mobil atau di bawah terik matahari langsung. Saat mengecas sambil main game berat, lepas casing pelindung agar pelepasan panas optimal.
@@ -450,7 +450,7 @@ Jangan menunggu baterai sekarat di bawah 20% baru panik. Menyalakan Low Power Mo
 
 ## 5. Update iOS secara teratur
 Apple secara rutin menyertakan optimasi manajemen daya pada setiap pembaruan software. Pembaruan iOS terbaru umumnya membuat sistem pengelolaan daya bekerja lebih pintar dan efisien.', '2025-01-12 10:00:00', '2025-01-12 10:00:00'),
-    (2, 'Panduan Cek iPhone Second: Kondisi Fisik, Fungsi & Anti-Bypass', 'Panduan', 'published', TRUE, 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200&q=80&auto=format&fit=crop', 'Membeli iPhone second bisa jadi jalan paling cerdas untuk menikmati ekosistem Apple dengan harga hemat — asalkan Anda memahami cara mengujinya secara cermat. Berikut checklist inspeksi yang kami terapkan di NAFA iSTORE:
+    (2, 'Panduan Cek iPhone Second: Kondisi Fisik, Fungsi & Anti-Bypass', 'Panduan', 'published', 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1200&q=80&auto=format&fit=crop', 'Membeli iPhone second bisa jadi jalan paling cerdas untuk menikmati ekosistem Apple dengan harga hemat — asalkan Anda memahami cara mengujinya secara cermat. Berikut checklist inspeksi yang kami terapkan di NAFA iSTORE:
 
 ## 1. Cek IMEI Kemenperin & Status iCloud
 Pastikan nomor IMEI terdaftar resmi pada database Kemenperin atau Bea Cukai agar sinyal operator di Indonesia aman permanen. Pastikan akun iCloud pemilik sebelumnya sudah benar-benar logout dan fitur Find My iPhone nonaktif.
@@ -466,7 +466,7 @@ Pada perangkat iOS modern, riwayat penggantian layar, kamera, atau baterai akan 
 
 ## 5. Beli dari Gerai Terpercaya Bergaransi
 Pilihan teraman adalah membeli dari toko fisik terpercaya seperti NAFA iSTORE yang memberikan jaminan 30 titik inspeksi ketat serta garansi tukar unit.', '2025-01-08 14:30:00', '2025-01-08 14:30:00'),
-    (3, 'Optimalkan Penyimpanan iPhone: Hapus Ini, Jangan Itu', 'Tips & Trik', 'published', TRUE, 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?w=1200&q=80&auto=format&fit=crop', 'Penyimpanan iPhone yang hampir penuh tidak hanya membuat Anda gagal mengambil foto baru, tapi juga membuat performa iOS tersendat. Sebelum berpikir ganti ponsel, lakukan langkah optimasi berikut:
+    (3, 'Optimalkan Penyimpanan iPhone: Hapus Ini, Jangan Itu', 'Tips & Trik', 'published', 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?w=1200&q=80&auto=format&fit=crop', 'Penyimpanan iPhone yang hampir penuh tidak hanya membuat Anda gagal mengambil foto baru, tapi juga membuat performa iOS tersendat. Sebelum berpikir ganti ponsel, lakukan langkah optimasi berikut:
 
 ## 1. Periksa Penggunaan Memori di Pengaturan
 Buka Pengaturan → Umum → Penyimpanan iPhone. Cermati aplikasi apa saja yang memakan porsi terbesar (biasanya WhatsApp, TikTok, dan Galeri Foto).
@@ -479,7 +479,7 @@ Buka WhatsApp → Pengaturan → Penyimpanan dan Data → Kelola Penyimpanan. Ha
 
 ## 4. Hapus Foto dan Video Duplikat
 Aplikasi Foto di iOS kini memiliki folder Duplikat cerdas di album Utilitas. Cukup sentuh Gabungkan untuk menghemat beberapa gigabyte dalam hitungan detik.', '2025-01-03 09:15:00', '2025-01-03 09:15:00'),
-    (4, 'iOS Update atau Tunda Dulu? Ini Panduannya', 'Panduan', 'published', TRUE, 'https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=1200&q=80&auto=format&fit=crop', 'Pertanyaan yang paling sering ditanyakan pelanggan ke toko: apakah aman langsung update ke iOS terbaru? Jawabannya tergantung jenis rilis yang diluncurkan oleh Apple.
+    (4, 'iOS Update atau Tunda Dulu? Ini Panduannya', 'Panduan', 'published', 'https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=1200&q=80&auto=format&fit=crop', 'Pertanyaan yang paling sering ditanyakan pelanggan ke toko: apakah aman langsung update ke iOS terbaru? Jawabannya tergantung jenis rilis yang diluncurkan oleh Apple.
 
 ## Pembaruan Minor (.1, .2, dst)
 Jika pembaruan berupa point release minor, segera pasang. Pembaruan ini biasanya berfokus pada penambalan celah keamanan genting dan perbaikan bug sistem yang sudah stabil.
@@ -489,12 +489,12 @@ Untuk rilis besar versi perdana tahunan, kami sarankan menunggu 1–2 minggu ata
 
 ## Selalu Lakukan Cadangan (Backup) Terlebih Dahulu
 Sebelum menekan tombol update, pastikan data penting Anda telah dicadangkan ke iCloud atau komputer. Hubungkan iPhone ke jaringan Wi-Fi stabil dan pastikan baterai terisi minimal 50%.', '2024-12-28 11:00:00', '2024-12-28 11:00:00'),
-    (5, 'Bocoran Fitur iOS 19: Era Baru Siri dengan Integrasi AI Tercanggih', 'Tips & Trik', 'draft', FALSE, 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=1200&q=80&auto=format&fit=crop', 'Artikel ini masih dalam proses penulisan draf oleh tim editorial NAFA iSTORE.
+    (5, 'Bocoran Fitur iOS 19: Era Baru Siri dengan Integrasi AI Tercanggih', 'Tips & Trik', 'draft', 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=1200&q=80&auto=format&fit=crop', 'Artikel ini masih dalam proses penulisan draf oleh tim editorial NAFA iSTORE.
 
 Apple dikabarkan sedang menyiapkan pembaruan kecerdasan buatan komprehensif untuk Siri dengan pemahaman konteks layar penuh dan integrasi aplikasi pihak ketiga secara instan tanpa perlu perintah suara kaku.
 
 Nantikan ulasan mendalam dan konfirmasi jadwal rilis resminya segera!', '2025-01-15 16:40:00', '2026-11-16 19:58:39')
-ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, category = EXCLUDED.category, status = EXCLUDED.status, is_published = EXCLUDED.is_published, cover_image = EXCLUDED.cover_image, content = EXCLUDED.content;
+ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, category = EXCLUDED.category, status = EXCLUDED.status, cover_image = EXCLUDED.cover_image, content = EXCLUDED.content;
 
 -- ---------------------------------------------------------------------
 -- 12. SINKRONISASI SEQUENCE AUTO-INCREMENT POSTGRESQL
