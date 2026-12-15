@@ -1,0 +1,28 @@
+# NAFA iSTORE — Vercel Container Runtime (PHP 8.3 + Apache + PostgreSQL)
+FROM php:8.3-apache
+
+# Install dependensi sistem & ekstensi PHP yang dibutuhkan aplikasi (PostgreSQL PDO, GD WebP/JPEG/PNG)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev \
+        libpng-dev \
+        libjpeg62-turbo-dev \
+        libwebp-dev \
+        libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" pdo pdo_pgsql pgsql gd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Aktifkan mod_rewrite & mod_headers, izinkan .htaccess (AllowOverride All), & hardening runtime
+RUN a2enmod rewrite headers \
+    && printf "ServerTokens Prod\nServerSignature Off\n<Directory /var/www/html>\n    Options -Indexes +FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>\n" > /etc/apache2/conf-available/nafaistore.conf \
+    && a2enconf nafaistore \
+    && printf "expose_php = Off\nupload_max_filesize = 4M\npost_max_size = 8M\ndate.timezone = Asia/Jakarta\n" > /usr/local/etc/php/conf.d/nafaistore.ini
+
+WORKDIR /var/www/html
+COPY . /var/www/html/
+
+# Pastikan direktori upload tersedia & dapat ditulis Apache saat container aktif
+RUN mkdir -p /var/www/html/assets/img/productNew /var/www/html/assets/img/productSecond /var/www/html/assets/img/blog \
+    && chown -R www-data:www-data /var/www/html/assets/img/productNew /var/www/html/assets/img/productSecond /var/www/html/assets/img/blog
+
+EXPOSE 80

@@ -1,0 +1,15 @@
+.git
+.gitignore
+.vercel
+.env
+.env.*
+!.env.example
+*.zip
+node_modules
+database/
+docs/
+implementasi/
+scratch/
+nginx.conf.example
+.DS_Store
+Thumbs.db

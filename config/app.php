@@ -7,8 +7,24 @@ date_default_timezone_set((string) env('APP_TIMEZONE', 'Asia/Jakarta'));
 defined('APP_ENV') || define('APP_ENV', (string) env('APP_ENV', 'local'));
 defined('APP_DEBUG') || define('APP_DEBUG', (bool) env('APP_DEBUG', false));
 
-// Memulai Session
+// Deteksi HTTPS (termasuk di balik reverse proxy Vercel X-Forwarded-Proto)
+$forwardedProto = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
+$isHttps = (
+    (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+    || ($forwardedProto === 'https')
+    || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '')) === 'on')
+);
+
+// Memulai Session dengan cookie flag yang aman
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -50,12 +66,13 @@ define('APP_TOKOPEDIA', $store_cfg['tokopedia'] ?? 'https://www.tokopedia.com/na
 
 define('APP_ASSET_VER', '1.2.2');
 
-// Base URL otomatis mendeteksi protokol, host, dan subfolder
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)) ? "https://" : "http://";
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+// Base URL otomatis mendeteksi protokol (termasuk HTTPS proxy), host, dan subfolder
+$protocol = $isHttps ? 'https://' : 'http://';
+$rawHost = (string)($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost');
+$host = trim(explode(',', $rawHost)[0]);
 $rawScript = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 $scriptName = '/' . ltrim($rawScript, '/');
-$scriptDir = dirname($scriptName);
+$scriptDir = str_replace('\\', '/', dirname($scriptName));
 // Hilangkan subfolder seperti /admin, /auth, /views, atau /controllers jika dipanggil dari dalam
 $rootFolder = preg_replace('/(\/(admin|auth|views|controllers)(\/.*)?)$/', '', $scriptDir);
 $rootFolder = ($rootFolder === '/' || $rootFolder === '.') ? '' : rtrim($rootFolder, '/');

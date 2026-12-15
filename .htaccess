@@ -2,8 +2,14 @@
 
 Options -Indexes
 
-# Blokir akses HTTP langsung ke file .env, .git, .htaccess, serta file konfigurasi/SQL sensitif
-<FilesMatch "(^\.env(\..*)?$|^\.git|^\.ht|\.(sql|ini|log|conf|example)$)">
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Blokir akses HTTP langsung ke folder internal sensitif
+    RewriteRule ^(?:database|config|docs|implementasi|scratch)(?:/|$) - [F,L,NC]
+</IfModule>
+
+# Blokir akses HTTP langsung ke file .env, .git, .htaccess, Dockerfile, serta file konfigurasi/SQL sensitif
+<FilesMatch "(^\.env(\..*)?$|^\.git|^\.ht|Dockerfile\.vercel|\.(sql|ini|log|conf|example)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
