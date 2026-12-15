@@ -44,8 +44,6 @@ $variantSubtitle = trim($storage . ($color_name ? ' · ' . $color_name : ''));
 
 $all_orders = function_exists('get_orders') ? get_orders() : [];
 
-$pName = strtolower(trim($targetProduct['name'] ?? ''));
-$pId = strtolower(trim($targetProduct['id'] ?? ''));
 $computedStatus = get_second_unit_status($targetProduct, $all_orders);
 $isPendingOrder = ($computedStatus === 'dipesan');
 $isSold = ($computedStatus === 'terjual');
@@ -64,35 +62,10 @@ $statusColors = [
 $statusLabel = $statusLabels[$computedStatus] ?? 'Tersedia di Gerai';
 $statusColorClass = $statusColors[$computedStatus] ?? 'text-ink';
 
-$relatedOrder = null;
-$relatedOrderCode = $targetProduct['order_code'] ?? '';
-if (!empty($relatedOrderCode)) {
-    foreach ($all_orders as $o) {
-        if (($o['code'] ?? '') === $relatedOrderCode) {
-            $relatedOrder = $o;
-            break;
-        }
-    }
-}
-if (!$relatedOrder && in_array($computedStatus, ['dipesan', 'terjual'], true)) {
-    foreach ($all_orders as $o) {
-        $oStatus = strtolower(trim($o['status'] ?? ''));
-        $oPName = strtolower(trim($o['product_name'] ?? ''));
-        $note = strtolower(trim($o['note'] ?? ''));
-        $isSecond = (strpos($note, 'second') !== false || strpos($note, 'bekas') !== false || ($o['condition'] ?? '') === 'Second' || strpos($pId, '-bekas') !== false);
-        if ($oPName === $pName && $isSecond) {
-            if ($computedStatus === 'dipesan' && in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses'], true)) {
-                $relatedOrder = $o;
-                $relatedOrderCode = $o['code'] ?? '';
-                break;
-            } elseif ($computedStatus === 'terjual' && $oStatus === 'selesai') {
-                $relatedOrder = $o;
-                $relatedOrderCode = $o['code'] ?? '';
-                break;
-            }
-        }
-    }
-}
+$relatedOrder = in_array($computedStatus, ['dipesan', 'terjual'], true)
+    ? find_order_for_second_unit($targetProduct, $all_orders, $computedStatus)
+    : null;
+$relatedOrderCode = $relatedOrder['code'] ?? '';
 
 $defaultAngleLabels = [
     'Tampak Depan (Layar)',

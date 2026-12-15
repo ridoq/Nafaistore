@@ -16,65 +16,20 @@ $total_second = count($products_second);
 
 $all_orders = get_orders();
 
-$secondProductNames = [];
-foreach ($products_second as $p) {
-    $secondProductNames[] = strtolower(trim($p['name']));
-}
-
 $sold_second_count = 0;
-$orderStatusByProduct = [];
-$orderCodeByProduct = [];
 foreach ($all_orders as $o) {
-    $pName = strtolower(trim($o['product_name'] ?? ''));
-    $note = strtolower($o['note'] ?? '');
-    $oStatus = strtolower(trim($o['status'] ?? ''));
-
-    $isSecond = false;
-    if (strpos($note, 'second') !== false || strpos($note, 'bekas') !== false) {
-        $isSecond = true;
-    } elseif (in_array($pName, $secondProductNames, true)) {
-        $isSecond = true;
-    } elseif (($o['condition'] ?? '') === 'Second') {
-        $isSecond = true;
-    }
-
-    if ($isSecond) {
-        if ($oStatus === 'selesai') {
-            $sold_second_count++;
-            if (!isset($orderStatusByProduct[$pName]) || $orderStatusByProduct[$pName] !== 'dipesan') {
-                $orderStatusByProduct[$pName] = 'terjual';
-                if (!empty($o['code'])) $orderCodeByProduct[$pName . '_terjual'] = $o['code'];
-            }
-        } elseif (in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses'], true)) {
-            $orderStatusByProduct[$pName] = 'dipesan';
-            if (!empty($o['code'])) $orderCodeByProduct[$pName . '_dipesan'] = $o['code'];
-        }
+    $isSecondItem = (strcasecmp((string)($o['item_type'] ?? ''), 'Second') === 0 || !empty($o['used_product_id']));
+    if ($isSecondItem && strtolower(trim((string)($o['status'] ?? ''))) === 'selesai') {
+        $sold_second_count++;
     }
 }
 
 foreach ($products_second as &$p) {
-    $pName = strtolower(trim($p['name'] ?? ''));
-    $rawStatus = strtolower(trim($p['status'] ?? ''));
-
-    if (in_array($rawStatus, ['terjual', 'sold'], true)) {
-        $p['computed_status'] = 'terjual';
-    } elseif (in_array($rawStatus, ['dipesan', 'menunggu', 'booked', 'pending'], true)) {
-        $p['computed_status'] = 'dipesan';
-    } elseif ($rawStatus === 'tersedia' || $rawStatus === 'available') {
-        $p['computed_status'] = 'tersedia';
-    } elseif (isset($orderStatusByProduct[$pName])) {
-        $p['computed_status'] = $orderStatusByProduct[$pName];
-    } else {
-        $p['computed_status'] = 'tersedia';
-    }
-
-    $p['related_order_code'] = $p['order_code'] ?? '';
-    if (empty($p['related_order_code'])) {
-        $key = $pName . '_' . $p['computed_status'];
-        if (isset($orderCodeByProduct[$key])) {
-            $p['related_order_code'] = $orderCodeByProduct[$key];
-        }
-    }
+    $p['computed_status'] = get_second_unit_status($p, $all_orders);
+    $relOrder = in_array($p['computed_status'], ['dipesan', 'terjual'], true)
+        ? find_order_for_second_unit($p, $all_orders, $p['computed_status'])
+        : null;
+    $p['related_order_code'] = $relOrder['code'] ?? ($p['order_code'] ?? '');
 }
 unset($p);
 

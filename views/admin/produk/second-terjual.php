@@ -15,30 +15,13 @@ $products_second = array_values(array_filter($all_products, static fn($p) => ($p
 
 $all_orders = get_orders();
 
-$secondProductNames = [];
-foreach ($products_second as $p) {
-    $secondProductNames[] = strtolower(trim($p['name']));
-}
-
 $sold_second_orders = [];
 foreach ($all_orders as $o) {
-    if (strtolower($o['status'] ?? '') !== 'selesai') {
+    if (strtolower(trim((string)($o['status'] ?? ''))) !== 'selesai') {
         continue;
     }
 
-    $pName = strtolower(trim($o['product_name'] ?? ''));
-    $note = strtolower($o['note'] ?? '');
-
-    $isSecond = false;
-    if (strpos($note, 'second') !== false || strpos($note, 'bekas') !== false) {
-        $isSecond = true;
-    } elseif (in_array($pName, $secondProductNames, true)) {
-        $isSecond = true;
-    } elseif (($o['condition'] ?? '') === 'Second') {
-        $isSecond = true;
-    }
-
-    if ($isSecond) {
+    if (strcasecmp((string)($o['item_type'] ?? ''), 'Second') === 0 || !empty($o['used_product_id'])) {
         $sold_second_orders[] = $o;
     }
 }

@@ -1030,7 +1030,8 @@ function db_update_stock(string $idOrSlug, string $color, string $storage, int $
 }
 
 /**
- * Menentukan status aktual unit second ('tersedia', 'dipesan', atau 'terjual').
+ * Menentukan status aktual unit second ('tersedia', 'dipesan', atau 'terjual')
+ * secara presisi berbasis kolom status database dan relasi FK used_product_id.
  */
 function get_second_unit_status(array $product, array $orders = []): string {
     $rawStatus = strtolower(trim((string)($product['status'] ?? '')));
@@ -1044,32 +1045,63 @@ function get_second_unit_status(array $product, array $orders = []): string {
         return 'tersedia';
     }
 
-    $pName = strtolower(trim((string)($product['name'] ?? '')));
-    $pId = strtolower(trim((string)($product['id'] ?? '')));
+    $usedId = (int)($product['used_id'] ?? 0);
+    if ($usedId <= 0) {
+        return 'tersedia';
+    }
+
     $computed = 'tersedia';
-
     foreach ($orders as $o) {
+        if ((int)($o['used_product_id'] ?? 0) !== $usedId) {
+            continue;
+        }
         $oStatus = strtolower(trim((string)($o['status'] ?? '')));
-        $oPName = strtolower(trim((string)($o['product_name'] ?? '')));
-        $note = strtolower(trim((string)($o['note'] ?? '')));
-        $isSecond = (
-            strpos($note, 'second') !== false ||
-            strpos($note, 'bekas') !== false ||
-            (($o['condition'] ?? '') === 'Second') ||
-            strpos($pId, '-bekas') !== false
-        );
-
-        if ($oPName === $pName && $isSecond) {
-            if (in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses'], true)) {
-                return 'dipesan';
-            }
-            if ($oStatus === 'selesai') {
-                $computed = 'terjual';
-            }
+        if (in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses'], true)) {
+            return 'dipesan';
+        }
+        if ($oStatus === 'selesai') {
+            $computed = 'terjual';
         }
     }
 
     return $computed;
+}
+
+/**
+ * Mencari pesanan terkait milik unit second berdasarkan order_code atau FK used_product_id.
+ */
+function find_order_for_second_unit(array $product, array $orders, ?string $targetStatus = null): ?array {
+    $relatedOrderCode = trim((string)($product['order_code'] ?? ''));
+    if ($relatedOrderCode !== '') {
+        foreach ($orders as $o) {
+            if (($o['code'] ?? '') === $relatedOrderCode) {
+                return $o;
+            }
+        }
+    }
+
+    $usedId = (int)($product['used_id'] ?? 0);
+    if ($usedId <= 0) {
+        return null;
+    }
+
+    foreach ($orders as $o) {
+        if ((int)($o['used_product_id'] ?? 0) !== $usedId) {
+            continue;
+        }
+        $oStatus = strtolower(trim((string)($o['status'] ?? '')));
+        if ($targetStatus === 'dipesan' && in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses'], true)) {
+            return $o;
+        }
+        if ($targetStatus === 'terjual' && $oStatus === 'selesai') {
+            return $o;
+        }
+        if ($targetStatus === null && in_array($oStatus, ['menunggu', 'dikonfirmasi', 'siap_ambil', 'diproses', 'selesai'], true)) {
+            return $o;
+        }
+    }
+
+    return null;
 }
 
 /**
