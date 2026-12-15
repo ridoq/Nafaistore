@@ -41,7 +41,7 @@ CREATE TABLE users (
     email VARCHAR(100) NOT NULL UNIQUE,
     no_whatsapp VARCHAR(30) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role VARCHAR(20) NOT NULL DEFAULT 'admin', -- 'super_admin', 'admin'
+    role VARCHAR(20) NOT NULL DEFAULT 'admin' CONSTRAINT chk_users_role CHECK (role IN ('super_admin', 'admin')), -- 'super_admin', 'admin'
     must_change_password BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -136,10 +136,11 @@ CREATE TABLE product_variants (
     storage VARCHAR(20) NOT NULL,
     color_name VARCHAR(50) NOT NULL,
     color_hex VARCHAR(20) NULL,
-    price NUMERIC(15, 2) NOT NULL,
-    stock INT NOT NULL DEFAULT 0,
+    price NUMERIC(15, 2) NOT NULL CONSTRAINT chk_product_variants_price CHECK (price > 0),
+    stock INT NOT NULL DEFAULT 0 CONSTRAINT chk_product_variants_stock CHECK (stock >= 0),
     variant_image VARCHAR(255) NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_product_variants_combo UNIQUE (product_id, storage, color_name)
 );
 
 CREATE TABLE used_products (
@@ -147,8 +148,8 @@ CREATE TABLE used_products (
     product_id INT NOT NULL REFERENCES products(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     storage VARCHAR(20) NOT NULL,       
     color_name VARCHAR(50) NOT NULL,    -- e.g. 'Blue'
-    price NUMERIC(15, 2) NOT NULL,      -- e.g. 9499000
-    status VARCHAR(30) NOT NULL DEFAULT 'tersedia', -- 'tersedia', 'dipesan', 'terjual'
+    price NUMERIC(15, 2) NOT NULL CONSTRAINT chk_used_products_price CHECK (price > 0),      -- e.g. 9499000
+    status VARCHAR(30) NOT NULL DEFAULT 'tersedia' CONSTRAINT chk_used_products_status CHECK (status IN ('tersedia', 'dipesan', 'terjual')), -- 'tersedia', 'dipesan', 'terjual'
     is_displayed BOOLEAN NOT NULL DEFAULT TRUE,    -- kontrol tampil/sembunyi di katalog publik
     kondisi VARCHAR(50) NOT NULL,       -- e.g. '99%'
     battery_health VARCHAR(20) NOT NULL,-- e.g. '92%'
@@ -174,10 +175,10 @@ CREATE TABLE orders (
     customer_name VARCHAR(100) NULL,
     customer_email VARCHAR(100) NULL,
     user_id INT NULL REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
-    tipe_pemesanan VARCHAR(30) NOT NULL DEFAULT 'store_pickup', -- 'online_delivery', 'store_pickup', 'store_visit'
+    tipe_pemesanan VARCHAR(30) NOT NULL DEFAULT 'store_pickup' CONSTRAINT chk_orders_tipe_pemesanan CHECK (tipe_pemesanan IN ('online_delivery', 'store_pickup', 'store_visit')), -- 'online_delivery', 'store_pickup', 'store_visit'
     tanggal_kunjungan DATE NULL,
     sesi_jam VARCHAR(30) NULL,
-    status VARCHAR(30) NOT NULL DEFAULT 'Menunggu', -- 'Menunggu', 'Selesai', 'Batal'
+    status VARCHAR(30) NOT NULL DEFAULT 'Menunggu' CONSTRAINT chk_orders_status CHECK (status IN ('Menunggu', 'Selesai', 'Batal')), -- 'Menunggu', 'Selesai', 'Batal'
     catatan TEXT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -192,9 +193,9 @@ CREATE TABLE order_items (
     product_id INT NOT NULL REFERENCES products(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     variant_id INT NULL REFERENCES product_variants(id) ON DELETE SET NULL ON UPDATE CASCADE,
     used_product_id INT NULL REFERENCES used_products(id) ON DELETE SET NULL ON UPDATE CASCADE,
-    item_type VARCHAR(20) NOT NULL DEFAULT 'Baru', -- 'Baru', 'Second'
-    qty INT NOT NULL DEFAULT 1,
-    unit_price NUMERIC(15, 2) NOT NULL
+    item_type VARCHAR(20) NOT NULL DEFAULT 'Baru' CONSTRAINT chk_order_items_item_type CHECK (item_type IN ('Baru', 'Second')), -- 'Baru', 'Second'
+    qty INT NOT NULL DEFAULT 1 CONSTRAINT chk_order_items_qty CHECK (qty > 0),
+    unit_price NUMERIC(15, 2) NOT NULL CONSTRAINT chk_order_items_unit_price CHECK (unit_price >= 0)
 );
 
 -- ---------------------------------------------------------------------
@@ -204,7 +205,7 @@ CREATE TABLE blog_posts (
     id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     category VARCHAR(50) NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'published', -- 'published', 'draft'
+    status VARCHAR(20) NOT NULL DEFAULT 'published' CONSTRAINT chk_blog_posts_status CHECK (status IN ('published', 'draft')), -- 'published', 'draft'
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
     cover_image VARCHAR(255) NULL,
     content TEXT NOT NULL,
