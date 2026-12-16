@@ -16,8 +16,18 @@ $isHttps = (
     || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '')) === 'on')
 );
 
-// Memulai Session dengan cookie flag yang aman
+// Menghubungkan ke database lebih awal agar session handler cloud dapat memakai PostgreSQL
+require_once __DIR__ . '/database.php';
+
+// Memulai Session (di production/cloud gunakan PostgreSQL SessionHandler agar sinkron antar instance Vercel)
 if (session_status() === PHP_SESSION_NONE) {
+    $pdoSess = getDB();
+    $useDbSession = ($pdoSess instanceof PDO) && (APP_ENV !== 'local' || strtolower((string) env('SESSION_DRIVER', '')) === 'database');
+    if ($useDbSession) {
+        require_once __DIR__ . '/session-handler.php';
+        session_set_save_handler(new PgSessionHandler($pdoSess, 7200), true);
+    }
+
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
@@ -28,8 +38,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Menghubungkan ke database
-require_once __DIR__ . '/database.php';
 // untuk ngambil data toko
 $store_cfg = [];
 try {

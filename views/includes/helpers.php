@@ -52,9 +52,13 @@ function asset_v($path = '') {
     if ($raw !== '' && is_external_media_url($raw)) {
         return $raw;
     }
+    $resolved = asset($path);
+    if (str_contains($resolved, '?v=')) {
+        return $resolved;
+    }
     $fullPath = dirname(__DIR__, 2) . '/assets/' . ltrim((string)$path, '/');
     $ver = file_exists($fullPath) ? filemtime($fullPath) : APP_ASSET_VER;
-    return asset($path) . '?v=' . $ver;
+    return $resolved . '?v=' . $ver;
 }
 
 /**

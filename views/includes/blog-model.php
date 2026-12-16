@@ -64,6 +64,7 @@ function _map_blog_post_row(array $r): array {
         'excerpt' => mb_substr(strip_tags($r['content'] ?? ''), 0, 160) . '...',
         'content' => $r['content'] ?? '',
         'read_time' => calculate_read_time($r['content'] ?? ''),
+        'date' => format_date_indonesia($r['created_at'] ?? date('Y-m-d H:i:s'), false),
         'created_at' => $r['created_at'] ?? date('Y-m-d H:i:s'),
         'updated_at' => $r['updated_at'] ?? date('Y-m-d H:i:s'),
     ];

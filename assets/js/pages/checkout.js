@@ -457,7 +457,24 @@ async function handlePickupOrder(customerData, checkoutForm, submitBtn) {
     }
 
     if (checkData && checkData.blacklisted) {
-      showToast("⚠️ " + (checkData.message || "Nomor WhatsApp ini tercatat dalam daftar pembatasan toko."));
+      const blMsg = checkData.message || "Nomor WhatsApp ini tercatat dalam daftar pembatasan toko.";
+      showToast("⚠️ " + blMsg);
+      if (typeof window.showConfirmModal === "function") {
+        window.showConfirmModal({
+          title: "Nomor WhatsApp Dibatasi",
+          message: blMsg,
+          cancelText: "Tutup",
+          confirmText: "Ganti Nomor",
+          onConfirm: () => {
+            const fPhone = document.getElementById("fPhone");
+            if (fPhone) {
+              fPhone.focus();
+              fPhone.select();
+              fPhone.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        });
+      }
       return;
     }
 
